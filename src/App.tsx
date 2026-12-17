@@ -1,33 +1,75 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { Alert, Anchor, Button, Group, Modal } from '@mantine/core'
+import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from './auth-context-value'
+import { ProtectedRoute } from './ProtectedRoute'
+import { AuthPage } from './pages/AuthPage'
+import { DashboardPage } from './pages/DashboardPage'
+import { LandingPage } from './pages/LandingPage'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0);
+  const { token, signIn, signOut } = useAuth()
+  const [error, setError] = useState('')
+
+  async function handleSignOut() {
+    try {
+      await signOut()
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not log out. Please try again.')
+    }
+  }
+
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank" rel="noreferrer">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank" rel="noreferrer">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <div className="app-shell">
+      <header className="site-header">
+        <Anchor component={Link} to="/" className="brand">
+          ✦ Presto
+        </Anchor>
+        {token && (
+          <Button variant="subtle" onClick={handleSignOut}>
+            Log out
+          </Button>
+        )}
+      </header>
+      <main className="main-content">
+        <Routes>
+          <Route path="/" element={<LandingPage signedIn={Boolean(token)} />} />
+          <Route
+            path="/login"
+            element={
+              token ? (
+                <Navigate to="/dashboard" replace />
+              ) : (
+                <AuthPage mode="login" onAuthenticated={signIn} onError={setError} />
+              )
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              token ? (
+                <Navigate to="/dashboard" replace />
+              ) : (
+                <AuthPage mode="register" onAuthenticated={signIn} onError={setError} />
+              )
+            }
+          />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <Modal opened={Boolean(error)} onClose={() => setError('')} title="Error" centered>
+        <Alert color="red" role="alert">
+          {error}
+        </Alert>
+        <Group justify="flex-end" mt="lg">
+          <Button onClick={() => setError('')}>Close</Button>
+        </Group>
+      </Modal>
+    </div>
   )
 }
 
