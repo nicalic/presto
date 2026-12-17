@@ -1,0 +1,19 @@
+import { createContext, useContext } from 'react'
+import type { PrestoStore } from './presentations'
+
+export type SaveStatus = 'saved' | 'saving' | 'error'
+export type PresentationContextValue = {
+  store: PrestoStore | null
+  loadError: string | null
+  saveStatus: SaveStatus
+  retryLoad: () => void
+  mutate: (_change: (_current: PrestoStore) => PrestoStore) => Promise<PrestoStore>
+}
+
+export const PresentationContext = createContext<PresentationContextValue | null>(null)
+
+export function usePresentations() {
+  const context = useContext(PresentationContext)
+  if (!context) throw new Error('usePresentations must be used inside PresentationProvider')
+  return context
+}
