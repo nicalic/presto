@@ -36,6 +36,7 @@ it('registers and logs out through the backend', async () => {
     .mockResolvedValueOnce(
       new Response(JSON.stringify({ token: 'example-token' }), { status: 200 }),
     )
+    .mockResolvedValueOnce(new Response(JSON.stringify({ store: {} }), { status: 200 }))
     .mockResolvedValueOnce(new Response('{}', { status: 200 }))
   mount()
   fireEvent.click(screen.getByRole('link', { name: 'Get started' }))
@@ -54,7 +55,7 @@ it('registers and logs out through the backend', async () => {
   expect(window.location.pathname).toBe('/')
   await screen.findByRole('heading', { name: /Your next great idea/ })
   expect(localStorage.getItem('presto-token')).toBeNull()
-  expect(fetchMock).toHaveBeenCalledTimes(2)
+  expect(fetchMock).toHaveBeenCalledTimes(3)
 })
 
 it('rejects mismatched passwords before requesting registration', async () => {
