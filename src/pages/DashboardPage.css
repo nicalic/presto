@@ -1,0 +1,40 @@
+.presentation-card {
+  aspect-ratio: 2 / 1;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  min-width: 100px;
+}
+.presentation-card:hover {
+  border-color: var(--mantine-color-violet-5);
+}
+.presentation-thumbnail {
+  position: absolute;
+  inset: 0;
+  background: #dee2e6;
+  overflow: hidden;
+}
+.presentation-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.presentation-details {
+  position: absolute;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  height: 35%;
+  overflow: hidden;
+  padding: 0.35rem 5rem 0.35rem 0.75rem;
+  background: rgb(255 255 255 / 85%);
+  color: #111;
+  text-align: left;
+}
+.presentation-slide-count {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.35rem;
+  text-align: right;
+}
