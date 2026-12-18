@@ -3,7 +3,6 @@ import {
   Button,
   Card,
   Container,
-  FileInput,
   Group,
   Modal,
   SimpleGrid,
@@ -17,6 +16,7 @@ import { Link } from 'react-router-dom'
 import { usePresentations } from '../presentation-context-value'
 import { newPresentation } from '../presentations'
 import { readImage } from '../readImage'
+import { ThumbnailPicker } from '../presentation/ThumbnailPicker'
 import './DashboardPage.css'
 
 export function DashboardPage({ onError }: { onError: (_message: string) => void }) {
@@ -116,13 +116,7 @@ export function DashboardPage({ onError }: { onError: (_message: string) => void
           <Stack>
             <TextInput label="Name" name="name" required autoFocus />
             <Textarea label="Description" name="description" />
-            <FileInput
-              label="Thumbnail"
-              accept="image/*"
-              value={thumbnail}
-              onChange={setThumbnail}
-              clearable
-            />
+            <ThumbnailPicker label="Thumbnail" file={thumbnail} onChange={setThumbnail} />
             <Group justify="flex-end">
               <Button variant="default" onClick={() => setCreating(false)}>
                 Cancel

@@ -3,9 +3,11 @@ import { Alert, Anchor, Button, Group, Modal } from '@mantine/core'
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth-context-value'
 import { ProtectedRoute } from './ProtectedRoute'
+import { PresentationProvider } from './PresentationProvider'
 import { AuthPage } from './pages/AuthPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { LandingPage } from './pages/LandingPage'
+import { PresentationPage } from './pages/PresentationPage'
 import './App.css'
 
 function App() {
@@ -27,7 +29,7 @@ function App() {
           ✦ Presto
         </Anchor>
         {token && (
-          <Button variant="subtle" onClick={handleSignOut}>
+          <Button variant="default" onClick={handleSignOut}>
             Log out
           </Button>
         )}
@@ -56,7 +58,13 @@ function App() {
             }
           />
           <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route element={<PresentationProvider onError={setError} />}>
+              <Route path="/dashboard" element={<DashboardPage onError={setError} />} />
+              <Route
+                path="/presentations/:id/slides/:slideNumber"
+                element={<PresentationPage onError={setError} />}
+              />
+            </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

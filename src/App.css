@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 1rem clamp(1rem, 5vw, 4rem);
-  border-bottom: 1px solid #e9ecef;
+  border-bottom: 1px solid #dfe3ec;
   background: white;
 }
 .brand {
