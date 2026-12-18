@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { logout } from './auth'
-import { AuthContext } from './auth-context-value'
+import { logout } from './api'
+import { AuthContext } from './context-value'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState(() => localStorage.getItem('presto-token'))

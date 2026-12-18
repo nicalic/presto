@@ -13,10 +13,10 @@ import {
   Title,
 } from '@mantine/core'
 import { Link } from 'react-router-dom'
-import { usePresentations } from '../presentation-context-value'
-import { newPresentation } from '../presentations'
-import { readImage } from '../readImage'
-import { ThumbnailPicker } from '../presentation/ThumbnailPicker'
+import { usePresentations } from '../context-value'
+import { newPresentation } from '../store'
+import { readImage } from '../utils/readImage'
+import { ThumbnailPicker } from '../components/ThumbnailPicker'
 import './DashboardPage.css'
 
 export function DashboardPage({ onError }: { onError: (_message: string) => void }) {

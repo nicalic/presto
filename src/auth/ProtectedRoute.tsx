@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom'
-import { useAuth } from './auth-context-value'
+import { useAuth } from './context-value'
 
 export function ProtectedRoute() {
   const { token, signedOut } = useAuth()

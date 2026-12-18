@@ -1,12 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button, Container, Group, Modal, Stack, Text, TextInput, Title } from '@mantine/core'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { usePresentations } from '../presentation-context-value'
-import type { Presentation, PrestoStore } from '../presentations'
-import { readImage } from '../readImage'
-import { EditorControls } from '../presentation/EditorControls'
-import { SlideCanvas } from '../presentation/SlideCanvas'
-import { ThumbnailPicker } from '../presentation/ThumbnailPicker'
+import { usePresentations } from '../context-value'
+import type { Presentation, PrestoStore } from '../store'
+import { readImage } from '../utils/readImage'
+import { EditorControls } from '../components/EditorControls'
+import { SlideCanvas } from '../components/SlideCanvas'
+import { ThumbnailPicker } from '../components/ThumbnailPicker'
 import './PresentationPage.css'
 
 export function PresentationPage({ onError }: { onError: (_message: string) => void }) {

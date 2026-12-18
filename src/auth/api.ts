@@ -1,4 +1,4 @@
-import config from '../backend.config.json'
+import config from '../../backend.config.json'
 
 const backendUrl =
   import.meta.env.VITE_BACKEND_URL?.replace(/\/$/, '') || `http://localhost:${config.BACKEND_PORT}`

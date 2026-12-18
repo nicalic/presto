@@ -1,4 +1,4 @@
-import config from '../backend.config.json'
+import config from '../../backend.config.json'
 
 export type Slide = { id: string; elements: unknown[]; background?: unknown }
 export type Presentation = {

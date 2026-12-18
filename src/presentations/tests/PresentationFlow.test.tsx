@@ -2,8 +2,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { BrowserRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { AuthProvider } from './auth-context'
-import App from './App'
+import { AuthProvider } from '../../auth/AuthProvider'
+import App from '../../App'
 
 beforeEach(() => {
   localStorage.setItem('presto-token', 'test-token')

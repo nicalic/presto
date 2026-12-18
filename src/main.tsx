@@ -5,7 +5,7 @@ import App from './App.tsx'
 import '@mantine/core/styles.css'
 import { MantineProvider, createTheme } from '@mantine/core'
 import { BrowserRouter } from 'react-router-dom'
-import { AuthProvider } from './auth-context'
+import { AuthProvider } from './auth/AuthProvider'
 
 const theme = createTheme({ primaryColor: 'violet', fontFamily: 'Inter, system-ui, sans-serif' })
 

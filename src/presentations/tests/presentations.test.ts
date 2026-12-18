@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { getStore } from './presentations'
+import { getStore } from '../store'
 
 it('ignores malformed saved presentations while keeping valid ones', async () => {
   vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(

@@ -11,7 +11,7 @@ import {
   Title,
 } from '@mantine/core'
 import { Link, useNavigate } from 'react-router-dom'
-import { login, register } from '../auth'
+import { login, register } from './api'
 
 type Props = {
   mode: 'login' | 'register'

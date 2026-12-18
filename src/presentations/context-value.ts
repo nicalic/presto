@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { PrestoStore } from './presentations'
+import type { PrestoStore } from './store'
 
 export type SaveStatus = 'saved' | 'saving' | 'error'
 export type PresentationContextValue = {

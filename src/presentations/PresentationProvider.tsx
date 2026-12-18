@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
-import { useAuth } from './auth-context-value'
-import { PresentationContext, type SaveStatus } from './presentation-context-value'
-import { getStore, updateStore, type PrestoStore } from './presentations'
+import { useAuth } from '../auth/context-value'
+import { PresentationContext, type SaveStatus } from './context-value'
+import { getStore, updateStore, type PrestoStore } from './store'
 
 export function PresentationProvider({ onError }: { onError: (_message: string) => void }) {
   const { token } = useAuth()
