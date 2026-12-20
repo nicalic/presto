@@ -17,7 +17,7 @@
   color: #4934a0;
 }
 .main-content {
-  padding-top: clamp(3rem, 12vh, 7rem);
+  padding-top: clamp(1.5rem, 6vh, 3.5rem);
   padding-bottom: 3rem;
 }
 .welcome {

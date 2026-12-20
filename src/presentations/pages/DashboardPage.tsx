@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import {
   Button,
   Card,
@@ -25,7 +25,7 @@ export function DashboardPage({ onError }: { onError: (_message: string) => void
   const [busy, setBusy] = useState(false)
   const [thumbnail, setThumbnail] = useState<File | null>(null)
 
-  async function create(event: FormEvent<HTMLFormElement>) {
+  async function create(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
     const form = new FormData(event.currentTarget)

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import {
   Anchor,
   Button,
@@ -23,7 +23,7 @@ export function AuthPage({ mode, onAuthenticated, onError }: Props) {
   const [busy, setBusy] = useState(false)
   const navigate = useNavigate()
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const email = String(form.get('email') || '').trim()

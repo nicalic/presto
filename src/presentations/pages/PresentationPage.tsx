@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { Button, Container, Group, Modal, Stack, Text, TextInput, Title } from '@mantine/core'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { usePresentations } from '../context-value'
@@ -105,7 +105,7 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
       navigate('/dashboard')
   }
 
-  async function editTitle(event: FormEvent<HTMLFormElement>) {
+  async function editTitle(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const name = String(new FormData(event.currentTarget).get('name') || '').trim()
     if (
@@ -115,7 +115,7 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
       setDialog(null)
   }
 
-  async function editThumbnail(event: FormEvent<HTMLFormElement>) {
+  async function editThumbnail(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!thumbnail) return
     try {
