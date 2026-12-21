@@ -1,6 +1,7 @@
+import { isSlideElement, type SlideElement } from './elements/model'
 import config from '../../backend.config.json'
 
-export type Slide = { id: string; elements: unknown[]; background?: unknown }
+export type Slide = { id: string; elements: SlideElement[]; background?: unknown }
 export type Presentation = {
   id: string
   name: string
@@ -17,7 +18,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function parseSlide(value: unknown): Slide | null {
   if (!isRecord(value) || typeof value.id !== 'string' || !Array.isArray(value.elements))
     return null
-  return { ...value, id: value.id, elements: value.elements }
+  return { ...value, id: value.id, elements: value.elements.filter(isSlideElement) }
 }
 
 function parsePresentation(value: unknown): Presentation | null {
