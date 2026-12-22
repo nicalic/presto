@@ -1,4 +1,4 @@
-import { useEffect, useState, type SubmitEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Button, Container, Group, Modal, Stack, Text, TextInput, Title } from '@mantine/core'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { usePresentations } from '../context-value'
@@ -10,6 +10,8 @@ import { ThumbnailPicker } from '../components/ThumbnailPicker'
 import { ElementDialog } from '../elements/ElementDialog'
 import { SlideEditorCanvas } from '../editor/SlideEditorCanvas'
 import type { HistoryFocus } from '../history/elementHistory'
+import { EditorToolbar } from '../editor/EditorToolbar'
+import { useEditorShortcuts } from '../editor/useEditorShortcuts'
 import { useSlideEditor } from '../editor/useSlideEditor'
 import { newElement, type ElementType, type SlideElement } from '../elements/model'
 import '../elements/elements.css'
@@ -25,6 +27,7 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
     element: SlideElement
     editing: boolean
   } | null>(null)
+  const [marqueeActive, setMarqueeActive] = useState(false)
   const [selection, setSelection] = useState<HistoryFocus | null>(null)
   const [busy, setBusy] = useState(false)
   const [dialog, setDialog] = useState<'delete' | 'title' | 'thumbnail' | null>(null)
@@ -68,22 +71,24 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
 
   function goToSlide(index: number) {
     if (!presentation || index < 0 || index >= presentation.slides.length) return
+    setSelection(null)
     navigate(`/presentations/${id}/slides/${index + 1}`)
   }
 
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (
-        event.target instanceof HTMLElement &&
-        (event.target.closest('input, textarea, [contenteditable="true"]') ||
-          document.querySelector('[role="dialog"]'))
-      )
-        return
-      if (event.key === 'ArrowLeft') goToSlide(current - 1)
-      if (event.key === 'ArrowRight') goToSlide(current + 1)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+  function restoreHistory(direction: 'undo' | 'redo') {
+    const focus = direction === 'undo' ? editor.undo() : editor.redo()
+    if (!focus || !presentation) return
+
+    const index = presentation.slides.findIndex((item) => item.id === focus.slideId)
+    setSelection(focus)
+    if (index !== current) navigate(`/presentations/${id}/slides/${index + 1}`)
+  }
+
+  useEditorShortcuts({
+    onUndo: () => restoreHistory('undo'),
+    onRedo: () => restoreHistory('redo'),
+    onPrevious: () => goToSlide(current - 1),
+    onNext: () => goToSlide(current + 1),
   })
 
   async function addSlide() {
@@ -210,9 +215,21 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
           </Button>
         ))}
       </Group>
+      <EditorToolbar
+        selectedCount={selectedIds.length}
+        marqueeActive={marqueeActive}
+        canUndo={editor.canUndo}
+        canRedo={editor.canRedo}
+        onToggleMarquee={() => setMarqueeActive((active) => !active)}
+        onDelete={() => {
+          editor.deleteElements(slide.id, selectedIds)
+        }}
+        onUndo={() => restoreHistory('undo')}
+        onRedo={() => restoreHistory('redo')}
+      />
       <Text size="xs" c="dimmed" mb="sm">
-        Drag to move · Select and drag a corner to resize · Double-click or press Enter to edit ·
-        Right-click or press Delete to remove
+        Shift/Ctrl/Cmd-click to select multiple · Drag to move · Drag a single selection’s corner to
+        resize · Double-click to edit · Right-click to remove
       </Text>
       <SlideCanvas
         slideNumber={current + 1}
@@ -226,7 +243,7 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
             slideNumber={current + 1}
             selection={selectedIds}
             onSelectionChange={(elementIds) => setSelection({ slideId: slide.id, elementIds })}
-            marqueeActive={false}
+            marqueeActive={marqueeActive}
             onEdit={(element) => setElementDialog({ slideId: slide.id, element, editing: true })}
             onDelete={(ids) => {
               editor.deleteElements(slide.id, ids)
