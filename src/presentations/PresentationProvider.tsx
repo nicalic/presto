@@ -11,10 +11,27 @@ type Props = { onError: (_message: string) => void; children?: ReactNode }
 function PresentationSession({ onError, children }: Props) {
   const { token } = useAuth()
   const persistence = usePresentationPersistence(token, onError)
-  const elementHistory = useElementHistory(persistence.mutate, persistence.getCurrentStore)
+  const { reset, ...elementHistory } = useElementHistory(
+    persistence.mutate,
+    persistence.getCurrentStore,
+  )
+
+  function restoreRevision(presentationId: string, revisionId: string) {
+    const accepted = persistence.mutate((store) => ({
+      ...store,
+      presentations: store.presentations.map((presentation) => {
+        if (presentation.id !== presentationId) return presentation
+        const revision = presentation.revisions?.find((item) => item.id === revisionId)
+        if (!revision) throw new Error('This revision no longer exists.')
+        return { ...presentation, ...structuredClone(revision.content) }
+      }),
+    }))
+    reset(presentationId)
+    return accepted
+  }
 
   return (
-    <PresentationContext.Provider value={{ ...persistence, elementHistory }}>
+    <PresentationContext.Provider value={{ ...persistence, elementHistory, restoreRevision }}>
       {children || <Outlet />}
     </PresentationContext.Provider>
   )

@@ -80,9 +80,11 @@ export function useElementHistory(mutate: Mutate, getStore: () => PrestoStore | 
     }
   }
 
-  function reset() {
-    latest.current = {}
-    setHistories({})
+  function reset(presentationId?: string) {
+    const next = { ...latest.current }
+    if (presentationId) delete next[presentationId]
+    latest.current = presentationId ? next : {}
+    setHistories(latest.current)
   }
 
   return { histories, edit, restore, reset }
