@@ -9,9 +9,9 @@ import { useElementTransform } from './useElementTransform'
 type Props = {
   slide: Slide
   slideNumber: number
-  selection?: string[]
-  onSelectionChange?: (_ids: string[]) => void
-  marqueeActive?: boolean
+  selection: string[]
+  onSelectionChange: (_ids: string[]) => void
+  marqueeActive: boolean
   onEdit: (_element: SlideElement) => void
   onDelete: (_ids: string[]) => void
   onTransform: (_changes: Record<string, Bounds>) => void
@@ -20,16 +20,13 @@ type Props = {
 export function SlideEditorCanvas({
   slide,
   slideNumber,
-  selection: controlledSelection,
-  onSelectionChange: onControlledSelectionChange,
-  marqueeActive = false,
+  selection,
+  onSelectionChange,
+  marqueeActive,
   onEdit,
   onDelete,
   onTransform,
 }: Props) {
-  const [localSelection, setLocalSelection] = useState<string[]>([])
-  const selection = controlledSelection ?? localSelection
-  const onSelectionChange = onControlledSelectionChange ?? setLocalSelection
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const [canvas, setCanvas] = useState<HTMLDivElement | null>(null)
   const moveable = useRef<Moveable>(null)

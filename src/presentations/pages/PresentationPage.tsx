@@ -9,6 +9,7 @@ import { SlideCanvas } from '../components/SlideCanvas'
 import { ThumbnailPicker } from '../components/ThumbnailPicker'
 import { ElementDialog } from '../elements/ElementDialog'
 import { SlideEditorCanvas } from '../editor/SlideEditorCanvas'
+import type { HistoryFocus } from '../history/elementHistory'
 import { useSlideEditor } from '../editor/useSlideEditor'
 import { newElement, type ElementType, type SlideElement } from '../elements/model'
 import '../elements/elements.css'
@@ -24,12 +25,17 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
     element: SlideElement
     editing: boolean
   } | null>(null)
+  const [selection, setSelection] = useState<HistoryFocus | null>(null)
   const [busy, setBusy] = useState(false)
   const [dialog, setDialog] = useState<'delete' | 'title' | 'thumbnail' | null>(null)
   const [thumbnail, setThumbnail] = useState<File | null>(null)
   const presentation = store?.presentations.find((item) => item.id === id)
   const current = Number(slideNumber) - 1
   const slide = presentation?.slides[current]
+  const selectedIds =
+    slide && selection?.slideId === slide.id
+      ? selection.elementIds.filter((id) => slide.elements.some((element) => element.id === id))
+      : []
 
   async function persist(change: (_current: PrestoStore) => PrestoStore) {
     if (busy) return null
@@ -218,6 +224,9 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
             key={slide.id}
             slide={slide}
             slideNumber={current + 1}
+            selection={selectedIds}
+            onSelectionChange={(elementIds) => setSelection({ slideId: slide.id, elementIds })}
+            marqueeActive={false}
             onEdit={(element) => setElementDialog({ slideId: slide.id, element, editing: true })}
             onDelete={(ids) => {
               editor.deleteElements(slide.id, ids)
