@@ -10,10 +10,10 @@ type Props = {
 export function useEditorShortcuts({ onUndo, onRedo, onPrevious, onNext }: Props) {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (document.querySelector('[role="dialog"]')) return
+      if (event.defaultPrevented || document.querySelector('[role="dialog"]')) return
       if (
         event.target instanceof HTMLElement &&
-        event.target.closest('input, textarea, select, [contenteditable="true"]')
+        event.target.closest('input, textarea, select, [contenteditable="true"], [role="menu"]')
       )
         return
 

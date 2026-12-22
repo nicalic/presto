@@ -19,7 +19,7 @@ export async function renderEditor(presentation: Presentation, others: Presentat
   localStorage.setItem('presto-token', 'test-token')
   window.history.replaceState({}, '', `/presentations/${presentation.id}/slides/1`)
   render(
-    <MantineProvider>
+    <MantineProvider env="test">
       <BrowserRouter>
         <AuthProvider>
           <App />

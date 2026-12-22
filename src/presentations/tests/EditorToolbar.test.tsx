@@ -5,11 +5,13 @@ import { expect, it, vi } from 'vitest'
 import { EditorToolbar } from '../editor/EditorToolbar'
 
 it('shows selection and availability and dispatches enabled toolbar actions', () => {
+  const onAddElement = vi.fn()
   const actions = { onToggleMarquee: vi.fn(), onDelete: vi.fn(), onUndo: vi.fn(), onRedo: vi.fn() }
   const { rerender } = render(
-    <MantineProvider>
+    <MantineProvider env="test">
       <EditorToolbar
         {...actions}
+        onAddElement={onAddElement}
         selectedCount={0}
         marqueeActive={false}
         canUndo={false}
@@ -26,8 +28,15 @@ it('shows selection and availability and dispatches enabled toolbar actions', ()
   expect(actions.onDelete).not.toHaveBeenCalled()
 
   rerender(
-    <MantineProvider>
-      <EditorToolbar {...actions} selectedCount={2} marqueeActive canUndo canRedo />
+    <MantineProvider env="test">
+      <EditorToolbar
+        {...actions}
+        onAddElement={onAddElement}
+        selectedCount={2}
+        marqueeActive
+        canUndo
+        canRedo
+      />
     </MantineProvider>,
   )
 

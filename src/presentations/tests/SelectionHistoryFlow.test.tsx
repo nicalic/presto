@@ -22,7 +22,8 @@ it('keeps right-click deletion atomic and clears redo after adding new content',
   expect(screen.getByText('Keep me')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Redo' })).toBeEnabled()
 
-  fireEvent.click(screen.getByRole('button', { name: 'Add code' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Add Element' }))
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Code' }))
   fireEvent.change(await screen.findByRole('textbox', { name: 'Code' }), {
     target: { value: 'print(2)' },
   })

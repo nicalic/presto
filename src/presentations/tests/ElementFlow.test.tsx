@@ -23,7 +23,7 @@ it('adds, edits, persists, and right-click deletes a text element', async () => 
   window.history.replaceState({}, '', `/presentations/${deck.id}/slides/1`)
 
   render(
-    <MantineProvider>
+    <MantineProvider env="test">
       <BrowserRouter>
         <AuthProvider>
           <App />
@@ -32,7 +32,8 @@ it('adds, edits, persists, and right-click deletes a text element', async () => 
     </MantineProvider>,
   )
 
-  fireEvent.click(await screen.findByRole('button', { name: 'Add text' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Add Element' }))
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Text' }))
   fireEvent.change(await screen.findByRole('textbox', { name: 'Text' }), {
     target: { value: 'Hello slides' },
   })

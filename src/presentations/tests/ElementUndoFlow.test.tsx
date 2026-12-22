@@ -25,7 +25,10 @@ it.each(['text', 'image', 'video', 'code'] as ElementType[])(
     const { getStore } = await renderEditor(deck)
     const values = cases[type]
 
-    fireEvent.click(screen.getByRole('button', { name: `Add ${type}` }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add Element' }))
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: type[0].toUpperCase() + type.slice(1) }),
+    )
     fireEvent.change(await screen.findByRole('textbox', { name: values.label }), {
       target: { value: values.before },
     })

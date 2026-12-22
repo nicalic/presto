@@ -40,6 +40,13 @@ it('leaves text editing shortcuts to the form and restores content across slide 
   deck.slides.push({ id: crypto.randomUUID(), elements: [] })
   await renderEditor(deck)
 
+  fireEvent.click(screen.getByRole('button', { name: 'Add Element' }))
+  const menuItem = await screen.findByRole('menuitem', { name: 'Text' })
+  fireEvent.keyDown(menuItem, { key: 'ArrowRight' })
+  expect(screen.getByRole('group', { name: 'Slide 1' })).toBeInTheDocument()
+  fireEvent.keyDown(menuItem, { key: 'Escape' })
+  await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+
   fireEvent.keyDown(screen.getByRole('group', { name: 'text element' }), { key: 'Enter' })
   fireEvent.change(await screen.findByRole('textbox', { name: 'Text' }), {
     target: { value: 'After' },

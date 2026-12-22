@@ -208,14 +208,8 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
           Retry saving
         </Button>
       )}
-      <Group mb="md" aria-label="Add slide elements">
-        {(['text', 'image', 'video', 'code'] as ElementType[]).map((type) => (
-          <Button key={type} variant="light" onClick={() => openElement(type)}>
-            Add {type}
-          </Button>
-        ))}
-      </Group>
       <EditorToolbar
+        onAddElement={openElement}
         selectedCount={selectedIds.length}
         marqueeActive={marqueeActive}
         canUndo={editor.canUndo}

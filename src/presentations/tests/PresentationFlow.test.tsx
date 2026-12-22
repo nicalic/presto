@@ -1,3 +1,4 @@
+import '@testing-library/jest-dom/vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { BrowserRouter } from 'react-router-dom'
@@ -28,7 +29,7 @@ it('creates a deck, navigates slides, and deletes the deck', async () => {
     return new Response(JSON.stringify({ store: { presentations: decks } }), { status: 200 })
   })
   render(
-    <MantineProvider>
+    <MantineProvider env="test">
       <BrowserRouter>
         <AuthProvider>
           <App />
@@ -57,6 +58,7 @@ it('creates a deck, navigates slides, and deletes the deck', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Save title' }))
   await screen.findByRole('heading', { name: 'Revised deck' })
   expect(decks[0].name).toBe('Revised deck')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'New slide' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'New slide' }))
   await waitFor(() => expect(window.location.pathname).toMatch(/\/slides\/2$/))
   expect(await screen.findByRole('group', { name: 'Slide 2' })).toBeTruthy()
@@ -85,7 +87,7 @@ it('preserves presentations saved by another tab before creating', async () => {
     return new Response(JSON.stringify({ store: { presentations: decks } }), { status: 200 })
   })
   render(
-    <MantineProvider>
+    <MantineProvider env="test">
       <BrowserRouter>
         <AuthProvider>
           <App />
@@ -129,7 +131,7 @@ it('preserves concurrent deck changes when editing a title', async () => {
     return new Response(JSON.stringify({ store: { presentations: decks } }), { status: 200 })
   })
   render(
-    <MantineProvider>
+    <MantineProvider env="test">
       <BrowserRouter>
         <AuthProvider>
           <App />
@@ -162,7 +164,7 @@ it('offers a retry after the dashboard fails to load', async () => {
     .mockRejectedValueOnce(new Error('Offline'))
     .mockResolvedValueOnce(new Response(JSON.stringify({ store: {} }), { status: 200 }))
   render(
-    <MantineProvider>
+    <MantineProvider env="test">
       <BrowserRouter>
         <AuthProvider>
           <App />
@@ -199,7 +201,7 @@ it('offers a retry after the editor fails to load', async () => {
       ),
     )
   render(
-    <MantineProvider>
+    <MantineProvider env="test">
       <BrowserRouter>
         <AuthProvider>
           <App />
