@@ -7,12 +7,23 @@ import { readImage } from '../utils/readImage'
 import { EditorControls } from '../components/EditorControls'
 import { SlideCanvas } from '../components/SlideCanvas'
 import { ThumbnailPicker } from '../components/ThumbnailPicker'
+import { ElementDialog } from '../elements/ElementDialog'
+import { SlideEditorCanvas } from '../editor/SlideEditorCanvas'
+import { useSlideEditor } from '../editor/useSlideEditor'
+import { newElement, type ElementType, type SlideElement } from '../elements/model'
+import '../elements/elements.css'
 import './PresentationPage.css'
 
 export function PresentationPage({ onError }: { onError: (_message: string) => void }) {
   const { store, loadError, retryLoad, saveStatus, mutate } = usePresentations()
   const { id, slideNumber } = useParams()
   const navigate = useNavigate()
+  const editor = useSlideEditor(id, onError)
+  const [elementDialog, setElementDialog] = useState<{
+    slideId: string
+    element: SlideElement
+    editing: boolean
+  } | null>(null)
   const [busy, setBusy] = useState(false)
   const [dialog, setDialog] = useState<'delete' | 'title' | 'thumbnail' | null>(null)
   const [thumbnail, setThumbnail] = useState<File | null>(null)
@@ -43,6 +54,10 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
       ...current,
       presentations: current.presentations.map((item) => (item.id === id ? change(latest) : item)),
     }
+  }
+
+  function openElement(type: ElementType) {
+    if (slide) setElementDialog({ slideId: slide.id, element: newElement(type), editing: false })
   }
 
   function goToSlide(index: number) {
@@ -177,12 +192,51 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
         onAddSlide={addSlide}
         onDeleteSlide={deleteSlide}
       />
+      <Group mb="md" aria-label="Add slide elements">
+        {(['text', 'image', 'video', 'code'] as ElementType[]).map((type) => (
+          <Button key={type} variant="light" onClick={() => openElement(type)}>
+            Add {type}
+          </Button>
+        ))}
+      </Group>
+      <Text size="xs" c="dimmed" mb="sm">
+        Drag to move · Select and drag a corner to resize · Double-click or press Enter to edit ·
+        Right-click or press Delete to remove
+      </Text>
       <SlideCanvas
         slideNumber={current + 1}
         slideCount={presentation.slides.length}
         onPrevious={() => goToSlide(current - 1)}
         onNext={() => goToSlide(current + 1)}
+        canvas={
+          <SlideEditorCanvas
+            key={slide.id}
+            slide={slide}
+            slideNumber={current + 1}
+            onEdit={(element) => setElementDialog({ slideId: slide.id, element, editing: true })}
+            onDelete={(ids) => {
+              editor.deleteElements(slide.id, ids)
+            }}
+            onTransform={(changes) => {
+              editor.transformElements(slide.id, changes)
+            }}
+          />
+        }
       />
+      {elementDialog && (
+        <ElementDialog
+          key={`${elementDialog.slideId}:${elementDialog.element.id}`}
+          initial={elementDialog.element}
+          editing={elementDialog.editing}
+          onClose={() => setElementDialog(null)}
+          onError={onError}
+          onSave={(element) =>
+            elementDialog.editing
+              ? editor.updateElement(elementDialog.slideId, element)
+              : editor.addElement(elementDialog.slideId, element)
+          }
+        />
+      )}
       <Modal
         opened={dialog === 'delete'}
         onClose={() => setDialog(null)}

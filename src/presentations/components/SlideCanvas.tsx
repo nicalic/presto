@@ -1,14 +1,24 @@
 import { Button, Group, Text } from '@mantine/core'
 
-type Props = { slideNumber: number; slideCount: number; onPrevious: () => void; onNext: () => void }
+import type { ReactNode } from 'react'
 
-export function SlideCanvas({ slideNumber, slideCount, onPrevious, onNext }: Props) {
+type Props = {
+  canvas?: ReactNode
+  slideNumber: number
+  slideCount: number
+  onPrevious: () => void
+  onNext: () => void
+}
+
+export function SlideCanvas({ slideNumber, slideCount, onPrevious, onNext, canvas }: Props) {
   return (
     <>
       <div className="slide-stage">
-        <div className="slide-canvas" role="group" aria-label={`Slide ${slideNumber}`}>
-          <span className="slide-number">{slideNumber}</span>
-        </div>
+        {canvas || (
+          <div className="slide-canvas" role="group" aria-label={`Slide ${slideNumber}`}>
+            <span className="slide-number">{slideNumber}</span>
+          </div>
+        )}
       </div>
       {slideCount > 1 && (
         <Group justify="center" mt="lg">
