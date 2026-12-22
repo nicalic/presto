@@ -7,6 +7,7 @@ import {
   collectPresentationChanges,
   type PresentationChanges,
 } from './presentationChanges'
+import { useElementHistory } from './history/useElementHistory'
 import { getStore, updateStore, type PrestoStore } from './store'
 
 export function PresentationProvider({ onError }: { onError: (_message: string) => void }) {
@@ -20,6 +21,11 @@ export function PresentationProvider({ onError }: { onError: (_message: string) 
   const session = useRef(0)
   const queue = useRef<Promise<unknown>>(Promise.resolve())
 
+  const { reset: resetHistory, ...elementHistory } = useElementHistory(
+    mutate,
+    () => localStore.current,
+  )
+
   useEffect(() => {
     if (!token) return
 
@@ -31,6 +37,7 @@ export function PresentationProvider({ onError }: { onError: (_message: string) 
         if (active) {
           if (generation !== session.current) return
           pending.current.clear()
+          resetHistory()
           localStore.current = value
           setStore(value)
           setLoadError(null)
@@ -112,7 +119,7 @@ export function PresentationProvider({ onError }: { onError: (_message: string) 
 
   return (
     <PresentationContext.Provider
-      value={{ store, loadError, saveStatus, retryLoad, retrySave, mutate }}
+      value={{ store, loadError, saveStatus, retryLoad, retrySave, mutate, elementHistory }}
     >
       <Outlet />
     </PresentationContext.Provider>

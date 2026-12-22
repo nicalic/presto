@@ -4,22 +4,27 @@ import {
   updateElement,
   deleteElements,
   transformElements,
-  updateSlideElements,
   type ElementChange,
 } from './operations'
+import { availableHistory, EMPTY_HISTORY, type HistoryDirection } from '../history/elementHistory'
 import type { Bounds, SlideElement } from '../elements/model'
 
 export function useSlideEditor(
   presentationId: string | undefined,
   onError: (_message: string) => void,
 ) {
-  const { mutate } = usePresentations()
+  const { store, elementHistory } = usePresentations()
+  const presentation = store?.presentations.find((item) => item.id === presentationId)
+  const history = availableHistory(
+    elementHistory.histories[presentationId || ''] || EMPTY_HISTORY,
+    presentation?.slides.map((slide) => slide.id) || [],
+  )
 
   function execute(slideId: string, change: ElementChange): boolean {
     try {
       if (!presentationId) throw new Error('No presentation is open.')
 
-      const saved = mutate((store) => updateSlideElements(store, presentationId, slideId, change))
+      const saved = elementHistory.edit(presentationId, slideId, change)
       void saved.catch((error) =>
         onError(error instanceof Error ? error.message : 'Could not save slide changes.'),
       )
@@ -30,7 +35,28 @@ export function useSlideEditor(
     }
   }
 
+  function restore(direction: HistoryDirection) {
+    try {
+      if (!presentationId) return null
+
+      const result = elementHistory.restore(presentationId, direction)
+      if (!result) return null
+
+      void result.persisted.catch((error) =>
+        onError(error instanceof Error ? error.message : 'Could not save history change.'),
+      )
+      return result.focus
+    } catch (error) {
+      onError(error instanceof Error ? error.message : 'Could not restore slide content.')
+      return null
+    }
+  }
+
   return {
+    canUndo: history.past.length > 0,
+    canRedo: history.future.length > 0,
+    undo: () => restore('undo'),
+    redo: () => restore('redo'),
     addElement: (slideId: string, element: SlideElement) => execute(slideId, addElement(element)),
     updateElement: (slideId: string, element: SlideElement) =>
       execute(slideId, updateElement(element)),
