@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/context-value'
 import { PresentationContext, type SaveStatus } from './context-value'
+import {
+  applyPresentationChanges,
+  collectPresentationChanges,
+  type PresentationChanges,
+} from './presentationChanges'
 import { getStore, updateStore, type PrestoStore } from './store'
 
 export function PresentationProvider({ onError }: { onError: (_message: string) => void }) {
@@ -10,14 +15,23 @@ export function PresentationProvider({ onError }: { onError: (_message: string) 
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved')
   const [reload, setReload] = useState(0)
+  const localStore = useRef<PrestoStore | null>(null)
+  const pending = useRef<PresentationChanges>(new Map())
+  const session = useRef(0)
   const queue = useRef<Promise<unknown>>(Promise.resolve())
 
   useEffect(() => {
     if (!token) return
+
+    const generation = ++session.current
     let active = true
+
     getStore(token)
       .then((value) => {
         if (active) {
+          if (generation !== session.current) return
+          pending.current.clear()
+          localStore.current = value
           setStore(value)
           setLoadError(null)
         }
@@ -29,8 +43,10 @@ export function PresentationProvider({ onError }: { onError: (_message: string) 
           onError(message)
         }
       })
+
     return () => {
       active = false
+      session.current++
     }
   }, [token, reload, onError])
 
@@ -39,26 +55,65 @@ export function PresentationProvider({ onError }: { onError: (_message: string) 
     setReload((value) => value + 1)
   }
 
-  function mutate(change: (_current: PrestoStore) => PrestoStore): Promise<PrestoStore> {
-    if (!token || !store) return Promise.reject(new Error('Presentations have not loaded yet.'))
+  function enqueueSave(): Promise<void> {
+    const generation = session.current
     setSaveStatus('saving')
-    const operation = queue.current
-      .then(() => updateStore(token, change))
-      .then((updated) => {
-        setStore(updated)
+
+    const operation = queue.current.then(async () => {
+      if (!token || generation !== session.current) return
+
+      setSaveStatus('saving')
+
+      const batch = new Map(pending.current)
+      if (!batch.size) {
         setSaveStatus('saved')
-        return updated
-      })
-      .catch((error: unknown) => {
-        setSaveStatus('error')
+        return
+      }
+
+      try {
+        const saved = await updateStore(token, (remote) => applyPresentationChanges(remote, batch))
+        if (generation !== session.current) return
+
+        for (const [id, value] of batch) {
+          if (pending.current.get(id) === value) pending.current.delete(id)
+        }
+
+        const current = applyPresentationChanges(saved, pending.current)
+        localStore.current = current
+        setStore(current)
+        setSaveStatus(pending.current.size ? 'saving' : 'saved')
+      } catch (error) {
+        if (generation === session.current) setSaveStatus('error')
         throw error
-      })
+      }
+    })
+
     queue.current = operation.catch(() => undefined)
     return operation
   }
 
+  function mutate(change: (_current: PrestoStore) => PrestoStore): Promise<PrestoStore> {
+    const before = localStore.current
+    if (!token || !before) throw new Error('Presentations have not loaded yet.')
+
+    const updated = change(before)
+
+    collectPresentationChanges(before, updated, pending.current)
+    localStore.current = updated
+    setStore(updated)
+    return enqueueSave().then(() => updated)
+  }
+
+  function retrySave() {
+    void enqueueSave().catch((error: unknown) =>
+      onError(error instanceof Error ? error.message : 'Could not save presentations.'),
+    )
+  }
+
   return (
-    <PresentationContext.Provider value={{ store, loadError, saveStatus, retryLoad, mutate }}>
+    <PresentationContext.Provider
+      value={{ store, loadError, saveStatus, retryLoad, retrySave, mutate }}
+    >
       <Outlet />
     </PresentationContext.Provider>
   )

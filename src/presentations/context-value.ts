@@ -7,6 +7,7 @@ export type PresentationContextValue = {
   loadError: string | null
   saveStatus: SaveStatus
   retryLoad: () => void
+  retrySave: () => void
   mutate: (_change: (_current: PrestoStore) => PrestoStore) => Promise<PrestoStore>
 }
 

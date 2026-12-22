@@ -15,7 +15,7 @@ import '../elements/elements.css'
 import './PresentationPage.css'
 
 export function PresentationPage({ onError }: { onError: (_message: string) => void }) {
-  const { store, loadError, retryLoad, saveStatus, mutate } = usePresentations()
+  const { store, loadError, retryLoad, retrySave, saveStatus, mutate } = usePresentations()
   const { id, slideNumber } = useParams()
   const navigate = useNavigate()
   const editor = useSlideEditor(id, onError)
@@ -192,6 +192,11 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
         onAddSlide={addSlide}
         onDeleteSlide={deleteSlide}
       />
+      {saveStatus === 'error' && (
+        <Button onClick={retrySave} color="red" variant="light" mb="md">
+          Retry saving
+        </Button>
+      )}
       <Group mb="md" aria-label="Add slide elements">
         {(['text', 'image', 'video', 'code'] as ElementType[]).map((type) => (
           <Button key={type} variant="light" onClick={() => openElement(type)}>
