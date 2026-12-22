@@ -1,4 +1,5 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState } from 'react'
+import { useForm } from '@mantine/form'
 import {
   Button,
   Card,
@@ -21,29 +22,25 @@ import './DashboardPage.css'
 
 export function DashboardPage({ onError }: { onError: (_message: string) => void }) {
   const { store, loadError, retryLoad, mutate } = usePresentations()
+  const form = useForm({ initialValues: { name: '', description: '' } })
   const [creating, setCreating] = useState(false)
   const [busy, setBusy] = useState(false)
   const [thumbnail, setThumbnail] = useState<File | null>(null)
 
-  async function create(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function create(values: typeof form.values) {
     if (busy) return
-    const form = new FormData(event.currentTarget)
-    const name = String(form.get('name') || '').trim()
+    const name = values.name.trim()
     if (!name) return
     setBusy(true)
     try {
       const image = thumbnail ? await readImage(thumbnail) : ''
-      const presentation = newPresentation(
-        name,
-        String(form.get('description') || '').trim(),
-        image,
-      )
+      const presentation = newPresentation(name, values.description.trim(), image)
       await mutate((current) => ({
         ...current,
         presentations: [...current.presentations, presentation],
       }))
       setCreating(false)
+      form.reset()
       setThumbnail(null)
     } catch (error) {
       onError(error instanceof Error ? error.message : 'Could not create presentation.')
@@ -112,10 +109,10 @@ export function DashboardPage({ onError }: { onError: (_message: string) => void
         </SimpleGrid>
       )}
       <Modal opened={creating} onClose={() => setCreating(false)} title="New presentation" centered>
-        <form onSubmit={create}>
+        <form onSubmit={form.onSubmit(create)}>
           <Stack>
-            <TextInput label="Name" name="name" required autoFocus />
-            <Textarea label="Description" name="description" />
+            <TextInput label="Name" {...form.getInputProps('name')} required autoFocus />
+            <Textarea label="Description" {...form.getInputProps('description')} />
             <ThumbnailPicker label="Thumbnail" file={thumbnail} onChange={setThumbnail} />
             <Group justify="flex-end">
               <Button variant="default" onClick={() => setCreating(false)}>

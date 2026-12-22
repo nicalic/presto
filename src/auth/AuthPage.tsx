@@ -1,4 +1,5 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState } from 'react'
+import { useForm } from '@mantine/form'
 import {
   Anchor,
   Button,
@@ -22,14 +23,15 @@ type Props = {
 export function AuthPage({ mode, onAuthenticated, onError }: Props) {
   const [busy, setBusy] = useState(false)
   const navigate = useNavigate()
+  const form = useForm({
+    initialValues: { email: '', password: '', name: '', confirmPassword: '' },
+  })
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const email = String(form.get('email') || '').trim()
-    const password = String(form.get('password') || '')
-    const name = String(form.get('name') || '').trim()
-    if (mode === 'register' && password !== form.get('confirmPassword')) {
+  async function submit(values: typeof form.values) {
+    const email = values.email.trim()
+    const password = values.password
+    const name = values.name.trim()
+    if (mode === 'register' && password !== values.confirmPassword) {
       onError('Passwords do not match.')
       return
     }
@@ -55,15 +57,29 @@ export function AuthPage({ mode, onAuthenticated, onError }: Props) {
         <Text c="dimmed" mb="lg">
           {mode === 'login' ? 'Welcome back to Presto.' : 'Start making presentations.'}
         </Text>
-        <form onSubmit={submit}>
+        <form onSubmit={form.onSubmit(submit)}>
           <Stack>
             {mode === 'register' && (
-              <TextInput label="Name" name="name" autoComplete="name" required />
+              <TextInput
+                label="Name"
+                name="name"
+                {...form.getInputProps('name')}
+                autoComplete="name"
+                required
+              />
             )}
-            <TextInput label="Email" name="email" type="email" autoComplete="email" required />
+            <TextInput
+              label="Email"
+              name="email"
+              {...form.getInputProps('email')}
+              type="email"
+              autoComplete="email"
+              required
+            />
             <PasswordInput
               label="Password"
               name="password"
+              {...form.getInputProps('password')}
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               required
             />
@@ -71,6 +87,7 @@ export function AuthPage({ mode, onAuthenticated, onError }: Props) {
               <PasswordInput
                 label="Confirm password"
                 name="confirmPassword"
+                {...form.getInputProps('confirmPassword')}
                 autoComplete="new-password"
                 required
               />
