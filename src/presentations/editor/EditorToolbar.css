@@ -1,0 +1,9 @@
+.editor-toolbar {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 10;
+}
+
+.slide-canvas {
+  isolation: isolate;
+}
