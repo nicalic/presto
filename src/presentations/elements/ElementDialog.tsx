@@ -1,17 +1,19 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState } from 'react'
+import { useForm } from '@mantine/form'
 import {
   Button,
   Checkbox,
   Group,
   Modal,
   NumberInput,
+  Select,
   Stack,
   Textarea,
   TextInput,
 } from '@mantine/core'
 import { ThumbnailPicker } from '../components/ThumbnailPicker'
 import { readImage } from '../utils/readImage'
-import type { SlideElement } from './model'
+import { FONT_FAMILIES, type SlideElement } from './model'
 import { createDraft, elementFromDraft, type ElementDraft } from './elementDraft'
 
 type Props = {
@@ -23,22 +25,18 @@ type Props = {
 }
 
 export function ElementDialog({ initial, editing, onClose, onSave, onError }: Props) {
-  const [draft, setDraft] = useState(() => createDraft(initial))
+  const form = useForm({ initialValues: createDraft(initial) })
+  const draft = form.values
   const element = initial
   const [file, setFile] = useState<File | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  function update<K extends keyof ElementDraft>(key: K, value: ElementDraft[K]) {
-    setDraft((current) => ({ ...current, [key]: value }))
-  }
-
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function submit(values: ElementDraft) {
     setSubmitting(true)
 
     try {
       const prepared =
-        initial.type === 'image' && file ? { ...draft, src: await readImage(file) } : draft
+        initial.type === 'image' && file ? { ...values, src: await readImage(file) } : values
       const result = elementFromDraft(initial, prepared)
 
       if (await onSave(result)) onClose()
@@ -51,7 +49,7 @@ export function ElementDialog({ initial, editing, onClose, onSave, onError }: Pr
 
   return (
     <Modal opened onClose={onClose} title={`${editing ? 'Edit' : 'Add'} ${element.type}`} centered>
-      <form onSubmit={submit}>
+      <form onSubmit={form.onSubmit(submit)}>
         <Stack>
           {!editing && (
             <Group grow>
@@ -60,16 +58,14 @@ export function ElementDialog({ initial, editing, onClose, onSave, onError }: Pr
                 min={1}
                 max={100}
                 required
-                value={draft.width}
-                onChange={(value) => update('width', value)}
+                {...form.getInputProps('width')}
               />
               <NumberInput
                 label="Height (%)"
                 min={1}
                 max={100}
                 required
-                value={draft.height}
-                onChange={(value) => update('height', value)}
+                {...form.getInputProps('height')}
               />
             </Group>
           )}
@@ -80,16 +76,18 @@ export function ElementDialog({ initial, editing, onClose, onSave, onError }: Pr
                 required
                 autosize
                 minRows={3}
-                value={draft.text}
-                onChange={(event) => update('text', event.currentTarget.value)}
+                {...form.getInputProps('text')}
               />
-              <TextInput
-                label="Text colour (HEX)"
-                required
-                value={draft.color}
-                onChange={(event) => update('color', event.currentTarget.value)}
-              />
+              <TextInput label="Text colour (HEX)" required {...form.getInputProps('color')} />
             </>
+          )}
+          {element.type === 'text' && (
+            <Select
+              label="Font family"
+              data={[...FONT_FAMILIES]}
+              allowDeselect={false}
+              {...form.getInputProps('fontFamily')}
+            />
           )}
           {(element.type === 'text' || element.type === 'code') && (
             <NumberInput
@@ -97,8 +95,7 @@ export function ElementDialog({ initial, editing, onClose, onSave, onError }: Pr
               min={0.1}
               step={0.1}
               required
-              value={draft.fontSize}
-              onChange={(value) => update('fontSize', value)}
+              {...form.getInputProps('fontSize')}
             />
           )}
           {element.type === 'code' && (
@@ -107,8 +104,7 @@ export function ElementDialog({ initial, editing, onClose, onSave, onError }: Pr
               required
               autosize
               minRows={6}
-              value={draft.code}
-              onChange={(event) => update('code', event.currentTarget.value)}
+              {...form.getInputProps('code')}
               description="C, Python, or JavaScript is detected automatically."
             />
           )}
@@ -119,30 +115,19 @@ export function ElementDialog({ initial, editing, onClose, onSave, onError }: Pr
                 value={draft.src}
                 onChange={(event) => {
                   setFile(null)
-                  update('src', event.currentTarget.value)
+                  form.setFieldValue('src', event.currentTarget.value)
                 }}
               />
               <ThumbnailPicker label="Or upload an image" file={file} onChange={setFile} />
-              <TextInput
-                label="Image description"
-                required
-                value={draft.alt}
-                onChange={(event) => update('alt', event.currentTarget.value)}
-              />
+              <TextInput label="Image description" required {...form.getInputProps('alt')} />
             </>
           )}
           {element.type === 'video' && (
             <>
-              <TextInput
-                label="YouTube embed URL"
-                required
-                value={draft.src}
-                onChange={(event) => update('src', event.currentTarget.value)}
-              />
+              <TextInput label="YouTube embed URL" required {...form.getInputProps('src')} />
               <Checkbox
                 label="Auto-play video (muted)"
-                checked={draft.autoplay}
-                onChange={(event) => update('autoplay', event.currentTarget.checked)}
+                {...form.getInputProps('autoplay', { type: 'checkbox' })}
               />
             </>
           )}

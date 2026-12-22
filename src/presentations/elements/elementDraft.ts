@@ -1,4 +1,4 @@
-import { elementValidationError, youtubeUrl, type SlideElement } from './model'
+import { elementValidationError, FONT_FAMILIES, youtubeUrl, type SlideElement } from './model'
 
 // Form inputs can be empty or incomplete without creating invalid saved elements.
 
@@ -6,6 +6,7 @@ export type ElementDraft = {
   width: string | number
   height: string | number
   fontSize: string | number
+  fontFamily: (typeof FONT_FAMILIES)[number]
   text: string
   color: string
   code: string
@@ -19,6 +20,7 @@ export function createDraft(element: SlideElement): ElementDraft {
     width: element.width,
     height: element.height,
     fontSize: 'fontSize' in element ? element.fontSize : 1,
+    fontFamily: element.type === 'text' ? element.fontFamily || 'Inter' : 'Inter',
     text: element.type === 'text' ? element.text : '',
     color: element.type === 'text' ? element.color : '#000000',
     code: element.type === 'code' ? element.code : '',
@@ -50,6 +52,7 @@ export function elementFromDraft(initial: SlideElement, draft: ElementDraft): Sl
         type: 'text',
         text: draft.text,
         color: draft.color,
+        fontFamily: draft.fontFamily,
         fontSize: number(draft.fontSize),
       }
       break
