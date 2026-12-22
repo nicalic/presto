@@ -15,8 +15,7 @@
 
 .editor-title {
   min-width: 0;
-  height: 2.25rem;
-  line-height: 2.25rem;
+  line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
