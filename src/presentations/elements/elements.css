@@ -1,0 +1,77 @@
+.slide-element {
+  position: absolute;
+  border: 1px solid #ced4da;
+  cursor: move;
+  touch-action: none;
+}
+.slide-element.selected {
+  outline: 2px solid #7950f2;
+  z-index: auto;
+}
+.slide-element:focus-visible {
+  outline: 2px solid #7950f2;
+}
+.element-text,
+.element-code {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  margin: 0;
+  text-align: left;
+}
+.element-text {
+  white-space: pre-wrap;
+}
+.element-code {
+  font-family: monospace;
+  white-space: pre;
+}
+.element-code .hljs {
+  padding: 0;
+  background: transparent;
+}
+.element-image,
+.element-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.element-image {
+  object-fit: contain;
+  user-select: none;
+}
+.video-interaction-cover {
+  position: absolute;
+  inset: 0;
+}
+.slide-number {
+  pointer-events: none;
+  z-index: 2147483647;
+}
+.video-mode {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.marquee-active {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* Moveable supplies the corner handles and Selecto supplies the selection rectangle. */
+.slide-moveable {
+  --moveable-color: #7950f2;
+}
+
+.slide-moveable .moveable-control {
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  margin-top: -2.5px;
+  border: 0;
+  border-radius: 0;
+}
