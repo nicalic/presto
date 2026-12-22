@@ -16,8 +16,15 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
+    "@dnd-kit/helpers": "^0.5.4",
+    "@dnd-kit/react": "^0.5.4",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/lora": "^6.0.1",
+    "@fontsource-variable/montserrat": "^6.0.1",
     "@mantine/core": "^9.9.2",
+    "@mantine/form": "^9.9.2",
     "@mantine/hooks": "^9.9.2",
+    "@tanstack/react-query": "^5.109.0",
     "eslint-plugin-react": "^7.37.5",
     "highlight.js": "^11.13.0",
     "lucide-react": "^1.96.0",
@@ -25,7 +32,8 @@
     "react-dom": "^19.2.0",
     "react-moveable": "^0.56.0",
     "react-router-dom": "^7.18.8",
-    "react-selecto": "^1.26.3"
+    "react-selecto": "^1.26.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
