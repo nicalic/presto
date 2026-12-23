@@ -11,10 +11,10 @@ import {
   type HistoryFocus,
 } from './elementHistory'
 
-type Mutate = (_change: (_store: PrestoStore) => PrestoStore) => Promise<PrestoStore>
+type ApplyChange = (_change: (_store: PrestoStore) => PrestoStore) => PrestoStore
 
 /** Keeps separate undo histories for each presentation throughout the signed-in session. */
-export function useElementHistory(mutate: Mutate, getStore: () => PrestoStore | null) {
+export function useElementHistory(applyChange: ApplyChange, getStore: () => PrestoStore | null) {
   const [histories, setHistories] = useState<Record<string, ElementHistory>>({})
   const latest = useRef<Record<string, ElementHistory>>({})
 
@@ -24,13 +24,9 @@ export function useElementHistory(mutate: Mutate, getStore: () => PrestoStore | 
   }
 
   /** Applies an element change and records its before and after content as one undo step. */
-  function edit(
-    presentationId: string,
-    slideId: string,
-    change: ElementChange,
-  ): Promise<PrestoStore> {
+  function edit(presentationId: string, slideId: string, change: ElementChange): PrestoStore {
     let history: ElementHistory | undefined
-    const persisted = mutate((store) => {
+    const updatedStore = applyChange((store) => {
       const updated = updateSlideElements(store, presentationId, slideId, change)
       const before = store.presentations
         .find((item) => item.id === presentationId)!
@@ -49,17 +45,14 @@ export function useElementHistory(mutate: Mutate, getStore: () => PrestoStore | 
     })
 
     if (history) publish(presentationId, history)
-    return persisted
+    return updatedStore
   }
 
   /**
    * Applies an undo or redo step and returns the slide and surviving elements the editor
    * should focus.
    */
-  function restore(
-    presentationId: string,
-    direction: HistoryDirection,
-  ): { focus: HistoryFocus; persisted: Promise<PrestoStore> } | null {
+  function restore(presentationId: string, direction: HistoryDirection): HistoryFocus | null {
     const presentation = getStore()?.presentations.find((item) => item.id === presentationId)
     if (!presentation) return null
 
@@ -70,19 +63,16 @@ export function useElementHistory(mutate: Mutate, getStore: () => PrestoStore | 
     const step = stepHistory(history, direction)
     if (!step) return null
 
-    const persisted = mutate((store) =>
+    applyChange((store) =>
       updateSlideElements(store, presentationId, step.entry.slideId, () => step.elements),
     )
     publish(presentationId, step.history)
 
     return {
-      focus: {
-        slideId: step.entry.slideId,
-        elementIds: step.entry.elementIds.filter((id) =>
-          step.elements.some((element) => element.id === id),
-        ),
-      },
-      persisted,
+      slideId: step.entry.slideId,
+      elementIds: step.entry.elementIds.filter((id) =>
+        step.elements.some((element) => element.id === id),
+      ),
     }
   }
 

@@ -8,7 +8,7 @@ import { usePresentations } from '../context-value'
 import { newPresentation } from '../store'
 
 function Harness() {
-  const { store, mutate, saveStatus, retrySave } = usePresentations()
+  const { store, applyChange, saveStatus, retrySave } = usePresentations()
   if (!store) return <p>Loading</p>
   return (
     <>
@@ -16,7 +16,7 @@ function Harness() {
       <p>{saveStatus}</p>
       <button
         onClick={() => {
-          void mutate((current) => ({
+          applyChange((current) => ({
             ...current,
             presentations: current.presentations.map((item) => ({
               ...item,

@@ -89,15 +89,14 @@ export function usePresentationPersistence(
   }
 
   /**
-   * Applies a local edit and schedules autosave. The returned promise does not wait for the
-   * server.
+   * Applies a local edit immediately and schedules autosave. Use flushSave to wait for the server.
    */
-  function mutate(change: (_current: PrestoStore) => PrestoStore): Promise<PrestoStore> {
+  function applyChange(change: (_current: PrestoStore) => PrestoStore): PrestoStore {
     const before = getCurrentStore()
     if (!token || !before) throw new Error('Presentations have not loaded yet.')
 
     const changed = change(before)
-    if (changed === before) return Promise.resolve(before)
+    if (changed === before) return before
 
     const updated = captureRevisions(before, changed)
     collectPresentationChanges(before, updated, pending.current)
@@ -105,7 +104,7 @@ export function usePresentationPersistence(
     setLocal(updated)
     setSaveStatus('saving')
     scheduled()
-    return Promise.resolve(updated)
+    return updated
   }
 
   return {
@@ -118,7 +117,7 @@ export function usePresentationPersistence(
     retrySave: () => {
       void flushSave().catch(() => undefined)
     },
-    mutate,
+    applyChange,
     flushSave,
     getCurrentStore,
   }

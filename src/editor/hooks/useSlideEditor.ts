@@ -28,10 +28,7 @@ export function useSlideEditor(
     try {
       if (!presentationId) throw new Error('No presentation is open.')
 
-      const saved = elementHistory.edit(presentationId, slideId, change)
-      void saved.catch((error) =>
-        onError(error instanceof Error ? error.message : 'Could not save slide changes.'),
-      )
+      elementHistory.edit(presentationId, slideId, change)
       return true
     } catch (error) {
       onError(error instanceof Error ? error.message : 'Could not edit slide.')
@@ -43,13 +40,7 @@ export function useSlideEditor(
     try {
       if (!presentationId) return null
 
-      const result = elementHistory.restore(presentationId, direction)
-      if (!result) return null
-
-      void result.persisted.catch((error) =>
-        onError(error instanceof Error ? error.message : 'Could not save history change.'),
-      )
-      return result.focus
+      return elementHistory.restore(presentationId, direction)
     } catch (error) {
       onError(error instanceof Error ? error.message : 'Could not restore slide content.')
       return null

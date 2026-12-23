@@ -21,7 +21,7 @@ import { ThumbnailPicker } from '../media/ThumbnailPicker'
 import './DashboardPage.css'
 
 export function DashboardPage({ onError }: { onError: (_message: string) => void }) {
-  const { store, loadError, retryLoad, mutate } = usePresentations()
+  const { store, loadError, retryLoad, applyChange } = usePresentations()
   const form = useForm({ initialValues: { name: '', description: '' } })
   const [creating, setCreating] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -35,7 +35,7 @@ export function DashboardPage({ onError }: { onError: (_message: string) => void
     try {
       const image = thumbnail ? await readImage(thumbnail) : ''
       const presentation = newPresentation(name, values.description.trim(), image)
-      await mutate((current) => ({
+      applyChange((current) => ({
         ...current,
         presentations: [...current.presentations, presentation],
       }))

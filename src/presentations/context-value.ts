@@ -9,10 +9,10 @@ export type PresentationContextValue = {
   loadError: string | null
   saveStatus: SaveStatus
   flushSave: () => Promise<void>
-  restoreRevision: (_presentationId: string, _revisionId: string) => Promise<PrestoStore>
+  restoreRevision: (_presentationId: string, _revisionId: string) => PrestoStore
   retryLoad: () => void
   retrySave: () => void
-  mutate: (_change: (_current: PrestoStore) => PrestoStore) => Promise<PrestoStore>
+  applyChange: (_change: (_current: PrestoStore) => PrestoStore) => PrestoStore
 }
 
 export const PresentationContext = createContext<PresentationContextValue | null>(null)

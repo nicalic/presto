@@ -22,18 +22,18 @@ const onError = vi.fn()
 afterEach(() => vi.restoreAllMocks())
 
 function Harness() {
-  const { store, mutate, saveStatus, retrySave } = usePresentations()
+  const { store, applyChange, saveStatus, retrySave } = usePresentations()
   if (!store) return <p>Loading</p>
 
   const change = (edit: boolean) => {
-    void mutate((current) =>
+    applyChange((current) =>
       updateSlideElements(
         current,
         deck.id,
         slideId,
         edit ? updateElement({ ...element, text: 'Edited' }) : addElement(element),
       ),
-    ).catch(onError)
+    )
   }
 
   return (

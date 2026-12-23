@@ -25,8 +25,16 @@ import '../elements/elements.css'
 import './PresentationPage.css'
 
 export function PresentationPage({ onError }: { onError: (_message: string) => void }) {
-  const { store, loadError, retryLoad, retrySave, saveStatus, mutate, flushSave, restoreRevision } =
-    usePresentations()
+  const {
+    store,
+    loadError,
+    retryLoad,
+    retrySave,
+    saveStatus,
+    applyChange,
+    flushSave,
+    restoreRevision,
+  } = usePresentations()
   const { id, slideNumber } = useParams()
   const navigate = useNavigate()
   const titleForm = useForm({ initialValues: { name: '' } })
@@ -58,16 +66,12 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
    * Accepts a local presentation change and handles form errors; autosave sends the change
    * to the server later.
    */
-  async function persist(change: (_current: PrestoStore) => PrestoStore) {
-    if (busy) return null
-    setBusy(true)
+  function persist(change: (_current: PrestoStore) => PrestoStore) {
     try {
-      return await mutate(change)
+      return applyChange(change)
     } catch (error) {
-      onError(error instanceof Error ? error.message : 'Could not save presentation.')
+      onError(error instanceof Error ? error.message : 'Could not edit presentation.')
       return null
-    } finally {
-      setBusy(false)
     }
   }
 
@@ -113,9 +117,9 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
     onNext: () => goToSlide(current + 1),
   })
 
-  async function addSlide() {
+  function addSlide() {
     const slideId = crypto.randomUUID()
-    const updated = await persist((current) =>
+    const updated = persist((current) =>
       replacePresentation(current, (latest) => ({
         ...latest,
         slides: [...latest.slides, { id: slideId, elements: [] }],
@@ -130,11 +134,11 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
    * Deletes the current slide and chooses the nearest remaining slide, while preventing an
    * empty presentation.
    */
-  async function deleteSlide() {
+  function deleteSlide() {
     const slideId = slide?.id
     if (!slideId) return
     let nextIndex = 0
-    const updated = await persist((currentStore) =>
+    const updated = persist((currentStore) =>
       replacePresentation(currentStore, (latest) => {
         if (latest.slides.length === 1)
           throw new Error('This is the only slide. Delete the presentation instead.')
@@ -147,9 +151,9 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
     if (updated) navigate(`/presentations/${id}/slides/${nextIndex + 1}`)
   }
 
-  async function deletePresentation() {
+  function deletePresentation() {
     if (
-      await persist((current) => ({
+      persist((current) => ({
         ...current,
         presentations: current.presentations.filter((item) => item.id !== id),
       }))
@@ -157,21 +161,22 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
       navigate('/dashboard')
   }
 
-  async function editTitle(values: typeof titleForm.values) {
+  function editTitle(values: typeof titleForm.values) {
     const name = values.name.trim()
     if (
       name &&
-      (await persist((current) => replacePresentation(current, (latest) => ({ ...latest, name }))))
+      persist((current) => replacePresentation(current, (latest) => ({ ...latest, name })))
     )
       setDialog(null)
   }
 
   async function editThumbnail() {
     if (!thumbnail) return
+    setBusy(true)
     try {
       const image = await readImage(thumbnail)
       if (
-        await persist((current) =>
+        persist((current) =>
           replacePresentation(current, (latest) => ({ ...latest, thumbnail: image })),
         )
       ) {
@@ -180,6 +185,8 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
       }
     } catch (error) {
       onError(error instanceof Error ? error.message : 'Could not read image.')
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -329,15 +336,10 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
           onClose={() => setPanel(null)}
           onRestore={(revision) => {
             try {
-              void restoreRevision(presentation.id, revision.id)
-                .then(() => {
-                  setPanel(null)
-                  setSelection(null)
-                  navigate(`/presentations/${id}/slides/1`)
-                })
-                .catch((error) =>
-                  onError(error instanceof Error ? error.message : 'Could not restore revision.'),
-                )
+              restoreRevision(presentation.id, revision.id)
+              setPanel(null)
+              setSelection(null)
+              navigate(`/presentations/${id}/slides/1`)
             } catch (error) {
               onError(error instanceof Error ? error.message : 'Could not restore revision.')
             }

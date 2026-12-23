@@ -12,7 +12,7 @@ function PresentationSession({ onError, children }: Props) {
   const { token } = useAuth()
   const persistence = usePresentationPersistence(token, onError)
   const { reset, ...elementHistory } = useElementHistory(
-    persistence.mutate,
+    persistence.applyChange,
     persistence.getCurrentStore,
   )
 
@@ -21,7 +21,7 @@ function PresentationSession({ onError, children }: Props) {
    * the restoration.
    */
   function restoreRevision(presentationId: string, revisionId: string) {
-    const accepted = persistence.mutate((store) => ({
+    const accepted = persistence.applyChange((store) => ({
       ...store,
       presentations: store.presentations.map((presentation) => {
         if (presentation.id !== presentationId) return presentation

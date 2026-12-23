@@ -6,7 +6,7 @@ export function usePresentationActions(
   id: string | undefined,
   onError: (_message: string) => void,
 ) {
-  const { mutate } = usePresentations()
+  const { applyChange } = usePresentations()
 
   /**
    * Changes the latest local presentation and reports whether the change was accepted for
@@ -14,7 +14,7 @@ export function usePresentationActions(
    */
   function update(change: (_presentation: Presentation) => Presentation): boolean {
     try {
-      const accepted = mutate((store) => {
+      applyChange((store) => {
         const presentation = store.presentations.find((item) => item.id === id)
         if (!presentation) throw new Error('This presentation no longer exists.')
         return {
@@ -22,9 +22,6 @@ export function usePresentationActions(
           presentations: store.presentations.map((item) => (item.id === id ? change(item) : item)),
         }
       })
-      void accepted.catch((error) =>
-        onError(error instanceof Error ? error.message : 'Could not update presentation.'),
-      )
       return true
     } catch (error) {
       onError(error instanceof Error ? error.message : 'Could not update presentation.')
