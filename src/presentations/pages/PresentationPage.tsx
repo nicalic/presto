@@ -14,14 +14,24 @@ import { EditorToolbar } from '../editor/EditorToolbar'
 import { useEditorShortcuts } from '../editor/useEditorShortcuts'
 import { useSlideEditor } from '../editor/useSlideEditor'
 import { newElement, type ElementType, type SlideElement } from '../elements/model'
+import { PresentationTools } from '../editor/PresentationTools'
+import { usePresentationActions } from '../editor/usePresentationActions'
+import { BackgroundDialog } from '../appearance/BackgroundDialog'
+import { SlideControlPanel } from '../slides/SlideControlPanel'
+import { RevisionHistory } from '../revisions/RevisionHistory'
+import { openPreview } from '../persistence/openPreview'
 import '../elements/elements.css'
 import './PresentationPage.css'
 
 export function PresentationPage({ onError }: { onError: (_message: string) => void }) {
-  const { store, loadError, retryLoad, retrySave, saveStatus, mutate } = usePresentations()
+  const { store, loadError, retryLoad, retrySave, saveStatus, mutate, flushSave, restoreRevision } =
+    usePresentations()
   const { id, slideNumber } = useParams()
   const navigate = useNavigate()
   const editor = useSlideEditor(id, onError)
+  const actions = usePresentationActions(id, onError)
+  const [panel, setPanel] = useState<'slides' | 'background' | 'revisions' | null>(null)
+  const [backgroundTarget, setBackgroundTarget] = useState<string | null>(null)
   const [elementDialog, setElementDialog] = useState<{
     slideId: string
     element: SlideElement
@@ -35,6 +45,7 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
   const presentation = store?.presentations.find((item) => item.id === id)
   const current = Number(slideNumber) - 1
   const slide = presentation?.slides[current]
+  const backgroundSlide = presentation?.slides.find((item) => item.id === backgroundTarget)
   const selectedIds =
     slide && selection?.slideId === slide.id
       ? selection.elementIds.filter((id) => slide.elements.some((element) => element.id === id))
@@ -208,6 +219,19 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
           Retry saving
         </Button>
       )}
+      <PresentationTools
+        onSlides={() => setPanel('slides')}
+        onBackground={() => {
+          setBackgroundTarget(slide.id)
+          setPanel('background')
+        }}
+        onPreview={() => {
+          void openPreview(`/preview/${id}/slides/${current + 1}`, flushSave).catch((error) =>
+            onError(error instanceof Error ? error.message : 'Could not open preview.'),
+          )
+        }}
+        onRevisions={() => setPanel('revisions')}
+      />
       <EditorToolbar
         onAddElement={openElement}
         selectedCount={selectedIds.length}
@@ -234,6 +258,7 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
           <SlideEditorCanvas
             key={slide.id}
             slide={slide}
+            background={slide.background || presentation.defaultBackground}
             slideNumber={current + 1}
             selection={selectedIds}
             onSelectionChange={(elementIds) => setSelection({ slideId: slide.id, elementIds })}
@@ -248,6 +273,61 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
           />
         }
       />
+      {panel === 'background' && backgroundSlide && (
+        <BackgroundDialog
+          key={backgroundSlide.id}
+          presentation={presentation}
+          slide={backgroundSlide}
+          onClose={() => setPanel(null)}
+          onError={onError}
+          onApply={(scope, background) =>
+            actions.setBackground(backgroundSlide.id, scope, background)
+          }
+        />
+      )}
+      {panel === 'slides' && (
+        <SlideControlPanel
+          presentation={presentation}
+          currentId={slide.id}
+          onClose={() => setPanel(null)}
+          onNavigate={(slideId) => {
+            goToSlide(presentation.slides.findIndex((item) => item.id === slideId))
+            setPanel(null)
+          }}
+          onReorder={(slides) => {
+            if (actions.reorderSlides(slides))
+              navigate(
+                `/presentations/${id}/slides/${
+                  Math.max(
+                    0,
+                    slides.findIndex((item) => item.id === slide.id),
+                  ) + 1
+                }`,
+              )
+          }}
+        />
+      )}
+      {panel === 'revisions' && (
+        <RevisionHistory
+          presentation={presentation}
+          onClose={() => setPanel(null)}
+          onRestore={(revision) => {
+            try {
+              void restoreRevision(presentation.id, revision.id)
+                .then(() => {
+                  setPanel(null)
+                  setSelection(null)
+                  navigate(`/presentations/${id}/slides/1`)
+                })
+                .catch((error) =>
+                  onError(error instanceof Error ? error.message : 'Could not restore revision.'),
+                )
+            } catch (error) {
+              onError(error instanceof Error ? error.message : 'Could not restore revision.')
+            }
+          }}
+        />
+      )}
       {elementDialog && (
         <ElementDialog
           key={`${elementDialog.slideId}:${elementDialog.element.id}`}
