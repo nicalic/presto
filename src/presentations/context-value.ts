@@ -2,7 +2,8 @@ import { createContext, useContext } from 'react'
 import type { ElementHistoryApi } from '../editor/history/useElementHistory'
 import type { PrestoStore } from './store'
 
-export type SaveStatus = 'saved' | 'saving' | 'error'
+import type { SaveStatus } from './persistence/PresentationPersistence'
+export type { SaveStatus } from './persistence/PresentationPersistence'
 export type PresentationContextValue = {
   elementHistory: ElementHistoryApi
   store: PrestoStore | null

@@ -1,22 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useDebouncedCallback } from '@mantine/hooks'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { getStore, updateStore, type PrestoStore } from '../store'
-import {
-  applyPresentationChanges,
-  collectPresentationChanges,
-  type PresentationChanges,
-} from '../presentationChanges'
-import { captureRevisions } from '../revisions/revisions'
-import type { SaveStatus } from '../context-value'
+import { applyPresentationChanges, type PresentationChanges } from '../presentationChanges'
+import { createPresentationPersistence } from './PresentationPersistence'
 
 export const AUTOSAVE_DELAY = 2000
 
-/** Keeps edits visible immediately and saves them after two seconds without further changes. */
+/** Connects the persistence controller to initial loading, network requests, and debounced saves. */
 export function usePresentationPersistence(
   token: string | null,
   onError: (_message: string) => void,
 ) {
+  // Query data is used only to initialize the controller; it is never the editable draft.
   const query = useQuery({
     queryKey: ['presentations', token],
     queryFn: () => getStore(token!),
@@ -25,100 +21,57 @@ export function usePresentationPersistence(
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   })
-  const mutation = useMutation({
+  const { mutateAsync } = useMutation({
     mutationFn: (batch: PresentationChanges) =>
       updateStore(token!, (remote) => applyPresentationChanges(remote, batch)),
     scope: { id: 'presto-store' },
     retry: false,
   })
-  const [local, setLocal] = useState<PrestoStore | null>(null)
-  const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved')
-  const latest = useRef<PrestoStore | null>(null)
-  const pending = useRef<PresentationChanges>(new Map())
-  const flight = useRef<Promise<void> | null>(null)
+  const [controller] = useState(() => createPresentationPersistence(null, mutateAsync))
+  const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot)
   const scheduled = useDebouncedCallback(
     () => {
-      void flushSave().catch(() => undefined)
+      void controller.flush().catch(() => undefined)
     },
     { delay: AUTOSAVE_DELAY, flushOnUnmount: true },
   )
 
   useEffect(() => {
+    if (query.data) controller.initialize(query.data)
+  }, [query.data, controller])
+  useEffect(() => {
     if (query.error) onError(query.error.message)
   }, [query.error, onError])
+  useEffect(() => {
+    if (snapshot.saveError) onError(snapshot.saveError)
+  }, [snapshot.saveError, onError])
 
-  function getCurrentStore() {
-    return latest.current || query.data || null
+  /** Applies an edit synchronously; only a real change restarts the autosave timer. */
+  function applyChange(change: (_current: PrestoStore) => PrestoStore) {
+    const before = controller.getSnapshot().store
+    const store = controller.applyChange(change)
+    if (store !== before) scheduled()
+    return store
   }
 
-  /**
-   * Saves pending changes, waiting for any earlier request to finish. Failed changes stay
-   * pending for retry.
-   */
-  async function flushSave(): Promise<void> {
+  /** Bypasses the debounce and waits until all pending edits have been saved. */
+  async function flushSave() {
     scheduled.cancel()
-    if (flight.current) {
-      await flight.current
-      return flushSave()
-    }
-    if (!pending.current.size) return
-
-    const batch = new Map(pending.current)
-    setSaveStatus('saving')
-    const operation = mutation
-      .mutateAsync(batch)
-      .then((saved) => {
-        for (const [id, change] of batch) {
-          if (pending.current.get(id) === change) pending.current.delete(id)
-        }
-        const current = applyPresentationChanges(saved, pending.current)
-        latest.current = current
-        setLocal(current)
-        setSaveStatus(pending.current.size ? 'saving' : 'saved')
-      })
-      .catch((error: unknown) => {
-        setSaveStatus('error')
-        onError(error instanceof Error ? error.message : 'Could not save presentations.')
-        throw error
-      })
-      .finally(() => {
-        if (flight.current === operation) flight.current = null
-      })
-    flight.current = operation
-    await operation
-  }
-
-  /**
-   * Applies a local edit immediately and schedules autosave. Use flushSave to wait for the server.
-   */
-  function applyChange(change: (_current: PrestoStore) => PrestoStore): PrestoStore {
-    const before = getCurrentStore()
-    if (!token || !before) throw new Error('Presentations have not loaded yet.')
-
-    const changed = change(before)
-    if (changed === before) return before
-
-    const updated = captureRevisions(before, changed)
-    collectPresentationChanges(before, updated, pending.current)
-    latest.current = updated
-    setLocal(updated)
-    setSaveStatus('saving')
-    scheduled()
-    return updated
+    await controller.flush()
   }
 
   return {
-    store: local || query.data || null,
+    store: snapshot.store,
     loadError: query.error?.message || null,
-    saveStatus,
+    saveStatus: snapshot.saveStatus,
     retryLoad: () => {
-      void query.refetch()
+      if (!snapshot.store) void query.refetch()
     },
     retrySave: () => {
       void flushSave().catch(() => undefined)
     },
     applyChange,
     flushSave,
-    getCurrentStore,
+    getCurrentStore: () => controller.getSnapshot().store,
   }
 }
