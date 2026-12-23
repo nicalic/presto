@@ -1,38 +1,28 @@
 import { useState } from 'react'
 import { Alert, Anchor, Button, Group, Modal } from '@mantine/core'
-import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './auth/context-value'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { PresentationProvider } from './presentations/PresentationProvider'
 import { AuthPage } from './auth/AuthPage'
 import { DashboardPage } from './presentations/pages/DashboardPage'
+import { PreviewPage } from './presentations/pages/PreviewPage'
+import { SaveAndLogoutButton } from './presentations/components/SaveAndLogoutButton'
 import { LandingPage } from './pages/LandingPage'
 import { PresentationPage } from './presentations/pages/PresentationPage'
 import './App.css'
 
-function App() {
-  const { token, signIn, signOut } = useAuth()
-  const [error, setError] = useState('')
-
-  async function handleSignOut() {
-    try {
-      await signOut()
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not log out. Please try again.')
-    }
-  }
+function Application({ onError }: { onError: (_message: string) => void }) {
+  const { token, signIn } = useAuth()
+  const { pathname } = useLocation()
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${pathname.startsWith('/preview/') ? ' preview-shell' : ''}`}>
       <header className="site-header">
         <Anchor component={Link} to="/" className="brand">
           ✦ Presto
         </Anchor>
-        {token && (
-          <Button variant="default" onClick={handleSignOut}>
-            Log out
-          </Button>
-        )}
+        {token && <SaveAndLogoutButton onError={onError} />}
       </header>
       <main className="main-content">
         <Routes>
@@ -43,7 +33,7 @@ function App() {
               token ? (
                 <Navigate to="/dashboard" replace />
               ) : (
-                <AuthPage mode="login" onAuthenticated={signIn} onError={setError} />
+                <AuthPage mode="login" onAuthenticated={signIn} onError={onError} />
               )
             }
           />
@@ -53,22 +43,39 @@ function App() {
               token ? (
                 <Navigate to="/dashboard" replace />
               ) : (
-                <AuthPage mode="register" onAuthenticated={signIn} onError={setError} />
+                <AuthPage mode="register" onAuthenticated={signIn} onError={onError} />
               )
             }
           />
           <Route element={<ProtectedRoute />}>
-            <Route element={<PresentationProvider onError={setError} />}>
-              <Route path="/dashboard" element={<DashboardPage onError={setError} />} />
-              <Route
-                path="/presentations/:id/slides/:slideNumber"
-                element={<PresentationPage onError={setError} />}
-              />
-            </Route>
+            <Route path="/dashboard" element={<DashboardPage onError={onError} />} />
+            <Route
+              path="/presentations/:id/slides/:slideNumber"
+              element={<PresentationPage onError={onError} />}
+            />
+          </Route>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/preview/:id/slides/:slideNumber" element={<PreviewPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+    </div>
+  )
+}
+
+function App() {
+  const { token } = useAuth()
+  const [error, setError] = useState('')
+  const application = <Application onError={setError} />
+
+  return (
+    <>
+      {token ? (
+        <PresentationProvider onError={setError}>{application}</PresentationProvider>
+      ) : (
+        application
+      )}
       <Modal opened={Boolean(error)} onClose={() => setError('')} title="Error" centered>
         <Alert color="red" role="alert">
           {error}
@@ -77,7 +84,7 @@ function App() {
           <Button onClick={() => setError('')}>Close</Button>
         </Group>
       </Modal>
-    </div>
+    </>
   )
 }
 
