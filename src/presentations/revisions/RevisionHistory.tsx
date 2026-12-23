@@ -17,10 +17,6 @@ export function RevisionHistory({ presentation, onClose, onRestore }: Props) {
     <>
       <Drawer opened onClose={onClose} title="Revision history" position="right" size="lg">
         <Stack>
-          <Text size="sm" c="dimmed">
-            Restore points are captured at least one minute apart. Restoring replaces the
-            presentation content and starts a fresh undo history.
-          </Text>
           {!presentation.revisions?.length && <Text>No restore points yet.</Text>}
           {[...(presentation.revisions || [])].reverse().map((revision) => (
             <div key={revision.id}>

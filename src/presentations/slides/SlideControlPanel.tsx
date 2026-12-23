@@ -64,9 +64,6 @@ export function SlideControlPanel({
 }: Props) {
   return (
     <Drawer opened onClose={onClose} title="Slides" size="lg">
-      <Text size="sm" c="dimmed" mb="md">
-        Choose a slide to edit it. Drag a handle to rearrange slides.
-      </Text>
       <DragDropProvider
         onDragEnd={(event) => {
           if (!event.canceled) onReorder(move(presentation.slides, event))

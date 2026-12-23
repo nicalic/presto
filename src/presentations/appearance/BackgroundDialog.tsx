@@ -8,7 +8,6 @@ import {
   NumberInput,
   Select,
   Stack,
-  Text,
   TextInput,
 } from '@mantine/core'
 import type { Presentation, Slide } from '../store'
@@ -144,9 +143,6 @@ export function BackgroundDialog({ presentation, slide, onClose, onError, onAppl
               />
             </>
           )}
-          <Text size="sm" c="dimmed">
-            Presentation defaults apply to slides without their own background.
-          </Text>
           <Group justify="space-between">
             {form.values.scope === 'slide' && (
               <Button
