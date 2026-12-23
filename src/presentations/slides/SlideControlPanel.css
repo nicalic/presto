@@ -1,0 +1,20 @@
+.slide-control-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  max-height: calc(100dvh - 140px);
+  overflow: auto;
+  padding: 4px;
+}
+
+.slide-thumbnail-button {
+  display: block;
+  width: 100%;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.slide-thumbnail-button[aria-current='true'] {
+  border-color: var(--mantine-color-violet-6);
+}
