@@ -55,3 +55,65 @@ it('reports edits to remotely deleted content instead of resurrecting or silentl
 
   expect(() => applyPresentationChanges({ presentations: [] }, changes)).toThrow('no longer exists')
 })
+
+it('keeps a remote slide deletion when local changes only reorder slides', () => {
+  const deck = newPresentation('Demo', '', '')
+  const first = deck.slides[0],
+    second = { id: 'second', elements: [] }
+  const original = { presentations: [{ ...deck, slides: [first, second] }] }
+  const changes: PresentationChanges = new Map()
+  collectPresentationChanges(
+    original,
+    {
+      presentations: [{ ...deck, slides: [second, first] }],
+    },
+    changes,
+  )
+
+  const merged = applyPresentationChanges(
+    { presentations: [{ ...deck, slides: [first] }] },
+    changes,
+  )
+  expect(merged.presentations[0].slides).toEqual([first])
+})
+
+it('allows an explicit local addition to restore a previously removed slide', () => {
+  const deck = newPresentation('Demo', '', '')
+  const restored = { id: 'restored', elements: [] }
+  const original = { presentations: [deck] }
+  const changes: PresentationChanges = new Map()
+  collectPresentationChanges(
+    original,
+    {
+      presentations: [{ ...deck, slides: [...deck.slides, restored] }],
+    },
+    changes,
+  )
+  expect(applyPresentationChanges(original, changes).presentations[0].slides).toEqual([
+    ...deck.slides,
+    restored,
+  ])
+})
+
+it('preserves revision snapshots added in another tab', () => {
+  const deck = newPresentation('Demo', '', '')
+  const content = { name: deck.name, description: '', thumbnail: '', slides: deck.slides }
+  const localRevision = { id: 'local', createdAt: 2, content }
+  const remoteRevision = { id: 'remote', createdAt: 1, content }
+  const original = { presentations: [deck] }
+  const changes: PresentationChanges = new Map()
+  collectPresentationChanges(
+    original,
+    {
+      presentations: [{ ...deck, name: 'Edited', revisions: [localRevision] }],
+    },
+    changes,
+  )
+  const result = applyPresentationChanges(
+    {
+      presentations: [{ ...deck, revisions: [remoteRevision] }],
+    },
+    changes,
+  )
+  expect(result.presentations[0].revisions).toEqual([remoteRevision, localRevision])
+})

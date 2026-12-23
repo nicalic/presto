@@ -1,4 +1,5 @@
 import type { Presentation, PrestoStore, Slide } from './store'
+import type { Revision } from './schema'
 import type { SlideElement } from '../slides/elements/model'
 
 type Change = { before: Presentation | undefined; after: Presentation | null }
@@ -81,17 +82,25 @@ function mergeCollection<T extends { id: string }>(
         ),
       ]
 
-  return ordered
-    .filter((item) => !deleted.has(item.id))
-    .map((item) => {
-      const previous = before.find((candidate) => candidate.id === item.id)
-      const next = after.find((candidate) => candidate.id === item.id)
-      const current = remote.find((candidate) => candidate.id === item.id)
-      if (!next || previous === next) return current || item
-      if (!previous) return next
-      if (!current) throw new Error('Content being edited no longer exists on the server.')
-      return merge(previous, next, current)
-    })
+  return (
+    ordered
+      // Reordering an existing item must not bring back content deleted on the server.
+      .filter(
+        (item) =>
+          !deleted.has(item.id) &&
+          (!before.some((previous) => previous.id === item.id) ||
+            remote.some((current) => current.id === item.id)),
+      )
+      .map((item) => {
+        const previous = before.find((candidate) => candidate.id === item.id)
+        const next = after.find((candidate) => candidate.id === item.id)
+        const current = remote.find((candidate) => candidate.id === item.id)
+        if (!next || previous === next) return current || item
+        if (!previous) return next
+        if (!current) throw new Error('Content being edited no longer exists on the server.')
+        return merge(previous, next, current)
+      })
+  )
 }
 
 /**
@@ -113,6 +122,13 @@ function mergeSlide(before: Slide, after: Slide, remote: Slide): Slide {
   }
 }
 
+/** Keeps restore points added by either tab; revisions are never removed by ordinary edits. */
+function mergeRevisions(local: Revision[] = [], remote: Revision[] = []) {
+  return [
+    ...new Map([...remote, ...local].map((revision) => [revision.id, revision])).values(),
+  ].sort((left, right) => left.createdAt - right.createdAt)
+}
+
 /** Applies pending presentation edits to a fresh store before saving or displaying it. */
 export function applyPresentationChanges(
   store: PrestoStore,
@@ -126,6 +142,7 @@ export function applyPresentationChanges(
       if (!change.before) return change.after
       return {
         ...mergeFields(change.before, change.after, remote),
+        revisions: mergeRevisions(change.after.revisions, remote.revisions),
         slides:
           change.before.slides === change.after.slides
             ? remote.slides
