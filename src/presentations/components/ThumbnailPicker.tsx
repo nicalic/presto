@@ -3,12 +3,18 @@ import { ActionIcon, Button, FileButton, Group, Text, Tooltip } from '@mantine/c
 import { Image } from 'lucide-react'
 
 type Props = {
+  actionLabel?: string
   label: string
   file: File | null
   onChange: (_file: File | null) => void
 }
 
-export function ThumbnailPicker({ label, file, onChange }: Props) {
+export function ThumbnailPicker({
+  label,
+  file,
+  onChange,
+  actionLabel = 'Choose thumbnail image',
+}: Props) {
   const resetFile = useRef<() => void>(null)
 
   function clear() {
@@ -24,13 +30,13 @@ export function ThumbnailPicker({ label, file, onChange }: Props) {
       <Group gap="sm">
         <FileButton onChange={onChange} accept="image/*" resetRef={resetFile}>
           {(props) => (
-            <Tooltip label="Choose thumbnail image">
+            <Tooltip label={actionLabel}>
               <ActionIcon
                 {...props}
                 type="button"
                 variant="default"
                 size={40}
-                aria-label="Choose thumbnail image"
+                aria-label={actionLabel}
               >
                 <Image size={20} aria-hidden="true" />
               </ActionIcon>
