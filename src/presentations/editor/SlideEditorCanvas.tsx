@@ -2,9 +2,9 @@ import { useId, useLayoutEffect, useRef, useState, type MouseEvent, type TouchEv
 import Moveable from 'react-moveable'
 import Selecto from 'react-selecto'
 import { EditableElement } from '../elements/EditableElement'
-import type { Bounds, SlideElement } from '../elements/model'
+import type { Bounds, SlideElement } from '../../slides/elements/model'
 import type { Slide } from '../store'
-import { backgroundStyle, type Background } from '../appearance/background'
+import { backgroundStyle, type Background } from '../../slides/background'
 import { useElementTransform } from './useElementTransform'
 
 type Props = {

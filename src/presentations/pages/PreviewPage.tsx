@@ -3,7 +3,7 @@ import { Button, Container, Group, Paper, Text, Transition } from '@mantine/core
 import { useDisclosure, useHotkeys, useReducedMotion } from '@mantine/hooks'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { usePresentations } from '../context-value'
-import { SlideRenderer } from '../components/SlideRenderer'
+import { SlideRenderer } from '../../slides/components/SlideRenderer'
 import type { Presentation, Slide } from '../store'
 import './PreviewPage.css'
 

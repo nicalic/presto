@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { backgroundSchema } from './appearance/background'
-import { elementSchema } from './elements/schema'
+import { backgroundSchema } from '../slides/background'
+import { elementSchema } from '../slides/elements/schema'
 
 const elements = z.array(z.unknown()).transform((values) =>
   values.flatMap((value) => {

@@ -1,6 +1,6 @@
 import { Button, Menu } from '@mantine/core'
 import { ChevronDown, Code2, Image, Plus, Type, Video } from 'lucide-react'
-import type { ElementType } from '../elements/model'
+import type { ElementType } from '../../slides/elements/model'
 
 const elements = [
   { type: 'text', label: 'Text', Icon: Type },

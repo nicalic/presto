@@ -2,7 +2,7 @@ import { Button, Drawer, Group, Modal, Stack, Text } from '@mantine/core'
 import { useState } from 'react'
 import type { Presentation } from '../store'
 import type { Revision } from '../schema'
-import { SlideRenderer } from '../components/SlideRenderer'
+import { SlideRenderer } from '../../slides/components/SlideRenderer'
 
 type Props = {
   presentation: Presentation

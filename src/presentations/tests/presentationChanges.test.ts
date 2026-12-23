@@ -5,7 +5,7 @@ import {
   type PresentationChanges,
 } from '../presentationChanges'
 import { newPresentation } from '../store'
-import { newElement } from '../elements/model'
+import { newElement } from '../../slides/elements/model'
 
 it('merges edited content while preserving another element and remote metadata', () => {
   const deck = newPresentation('Demo', '', '')

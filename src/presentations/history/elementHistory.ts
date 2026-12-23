@@ -1,4 +1,4 @@
-import type { SlideElement } from '../elements/model'
+import type { SlideElement } from '../../slides/elements/model'
 
 export const HISTORY_LIMIT = 50
 

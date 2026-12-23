@@ -1,5 +1,5 @@
 import type { Presentation, PrestoStore, Slide } from './store'
-import type { SlideElement } from './elements/model'
+import type { SlideElement } from '../slides/elements/model'
 
 type Change = { before: Presentation | undefined; after: Presentation | null }
 

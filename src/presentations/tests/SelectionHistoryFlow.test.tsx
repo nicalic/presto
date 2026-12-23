@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { fireEvent, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { newPresentation } from '../store'
-import { newElement } from '../elements/model'
+import { newElement } from '../../slides/elements/model'
 import { renderEditor } from './helpers/renderEditor'
 
 afterEach(() => {

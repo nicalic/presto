@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import type { OnDrag, OnResize } from 'react-moveable'
-import type { Bounds, SlideElement } from '../elements/model'
+import type { Bounds, SlideElement } from '../../slides/elements/model'
 
 type DragFrame = Pick<OnDrag, 'target' | 'beforeDist' | 'transform'>
 type ResizeFrame = Pick<OnResize, 'target' | 'width' | 'height'> & { drag: DragFrame }

@@ -1,5 +1,5 @@
-import type { Presentation, Slide } from '../store'
-import { backgroundStyle } from '../appearance/background'
+import type { Presentation, Slide } from '../../presentations/store'
+import { backgroundStyle } from '../background'
 import { ElementContent } from '../elements/ElementContent'
 import './SlideRenderer.css'
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { ElementContent } from './ElementContent'
-import type { SlideElement } from './model'
+import { ElementContent } from '../../slides/elements/ElementContent'
+import type { SlideElement } from '../../slides/elements/model'
 
 type Props = {
   element: SlideElement

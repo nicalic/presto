@@ -11,9 +11,14 @@ import {
   TextInput,
 } from '@mantine/core'
 import type { Presentation, Slide } from '../store'
-import { backgroundSchema, backgroundStyle, WHITE_BACKGROUND, type Background } from './background'
-import { ThumbnailPicker } from '../components/ThumbnailPicker'
-import { readImage } from '../utils/readImage'
+import {
+  backgroundSchema,
+  backgroundStyle,
+  WHITE_BACKGROUND,
+  type Background,
+} from '../../slides/background'
+import { ThumbnailPicker } from '../../media/ThumbnailPicker'
+import { readImage } from '../../media/readImage'
 
 function fields(background: Background) {
   return {

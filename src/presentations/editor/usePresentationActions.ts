@@ -1,5 +1,5 @@
 import { usePresentations } from '../context-value'
-import type { Background } from '../appearance/background'
+import type { Background } from '../../slides/background'
 import type { Presentation, Slide } from '../store'
 
 export function usePresentationActions(

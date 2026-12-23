@@ -3,7 +3,7 @@ import { MantineProvider } from '@mantine/core'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { ElementDialog } from '../elements/ElementDialog'
-import { newElement, type ElementType } from '../elements/model'
+import { newElement, type ElementType } from '../../slides/elements/model'
 
 it.each(['image', 'video', 'code'] as ElementType[])(
   'submits %s content from its labelled form fields',

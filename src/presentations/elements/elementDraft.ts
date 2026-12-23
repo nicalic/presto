@@ -1,4 +1,9 @@
-import { elementValidationError, FONT_FAMILIES, youtubeUrl, type SlideElement } from './model'
+import {
+  elementValidationError,
+  FONT_FAMILIES,
+  youtubeUrl,
+  type SlideElement,
+} from '../../slides/elements/model'
 
 // Form inputs can be empty or incomplete without creating invalid saved elements.
 

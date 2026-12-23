@@ -11,9 +11,9 @@ import {
   Textarea,
   TextInput,
 } from '@mantine/core'
-import { ThumbnailPicker } from '../components/ThumbnailPicker'
-import { readImage } from '../utils/readImage'
-import { FONT_FAMILIES, type SlideElement } from './model'
+import { ThumbnailPicker } from '../../media/ThumbnailPicker'
+import { readImage } from '../../media/readImage'
+import { FONT_FAMILIES, type SlideElement } from '../../slides/elements/model'
 import { createDraft, elementFromDraft, type ElementDraft } from './elementDraft'
 
 type Props = {

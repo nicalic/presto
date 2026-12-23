@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { fireEvent, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { newPresentation } from '../store'
-import type { ElementType } from '../elements/model'
+import type { ElementType } from '../../slides/elements/model'
 import { renderEditor } from './helpers/renderEditor'
 
 const cases: Record<ElementType, { label: string; before: string; after: string }> = {

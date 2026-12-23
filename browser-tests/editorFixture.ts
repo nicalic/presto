@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import type { Presentation, PrestoStore } from '../src/presentations/store'
-import { newElement } from '../src/presentations/elements/model'
+import { newElement } from '../src/slides/elements/model'
 
 export async function openEditor(page: Page) {
   const deck: Presentation = {

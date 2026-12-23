@@ -1,7 +1,7 @@
 import { Button, Group, Paper, Text } from '@mantine/core'
 import { Redo2, Scan, Trash2, Undo2 } from 'lucide-react'
 import { AddElementMenu } from './AddElementMenu'
-import type { ElementType } from '../elements/model'
+import type { ElementType } from '../../slides/elements/model'
 import './EditorToolbar.css'
 
 type Props = {

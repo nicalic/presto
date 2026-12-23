@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { CSSProperties } from 'react'
-import { hexColour, imageSource } from '../elements/schema'
+import { hexColour, imageSource } from './elements/schema'
 
 export const backgroundSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('solid'), color: hexColour }),

@@ -4,7 +4,7 @@ import { useSortable } from '@dnd-kit/react/sortable'
 import { move } from '@dnd-kit/helpers'
 import { GripVertical } from 'lucide-react'
 import type { Presentation, Slide } from '../store'
-import { SlideRenderer } from '../components/SlideRenderer'
+import { SlideRenderer } from '../../slides/components/SlideRenderer'
 import './SlideControlPanel.css'
 
 type ThumbnailProps = {

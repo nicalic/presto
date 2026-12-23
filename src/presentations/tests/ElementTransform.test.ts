@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { useElementTransform } from '../editor/useElementTransform'
-import { newElement } from '../elements/model'
+import { newElement } from '../../slides/elements/model'
 
 function setup() {
   const canvas = document.createElement('div')

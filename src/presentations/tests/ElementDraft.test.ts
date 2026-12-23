@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { createDraft, elementFromDraft } from '../elements/elementDraft'
-import { newElement, type ElementType } from '../elements/model'
+import { newElement, type ElementType } from '../../slides/elements/model'
 import { addElement, updateElement, updateSlideElements } from '../editor/operations'
 import { newPresentation } from '../store'
 

@@ -7,7 +7,7 @@ import {
   type ElementChange,
 } from './operations'
 import { availableHistory, EMPTY_HISTORY, type HistoryDirection } from '../history/elementHistory'
-import type { Bounds, SlideElement } from '../elements/model'
+import type { Bounds, SlideElement } from '../../slides/elements/model'
 
 export function useSlideEditor(
   presentationId: string | undefined,
