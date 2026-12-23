@@ -6,7 +6,6 @@ import './EditorControls.css'
 
 type Props = {
   name: string
-  busy: boolean
   saveStatus: SaveStatus
   onDeletePresentation: () => void
   onEditTitle: () => void
@@ -17,7 +16,6 @@ type Props = {
 
 export function EditorControls({
   name,
-  busy,
   saveStatus,
   onDeletePresentation,
   onEditTitle,
@@ -68,10 +66,8 @@ export function EditorControls({
           </div>
         </div>
         <Group gap="sm" wrap="nowrap" className="editor-slide-actions">
-          <Button onClick={onAddSlide} loading={busy}>
-            New slide
-          </Button>
-          <Button color="red" variant="light" onClick={onDeleteSlide} disabled={busy}>
+          <Button onClick={onAddSlide}>New slide</Button>
+          <Button color="red" variant="light" onClick={onDeleteSlide}>
             Delete slide
           </Button>
         </Group>

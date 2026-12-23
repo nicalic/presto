@@ -1,25 +1,26 @@
 import { useState } from 'react'
 import { useEditorSession } from '../history/context-value'
-import { useForm } from '@mantine/form'
-import { Button, Container, Group, Modal, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Button, Container, Stack, Text, Title } from '@mantine/core'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { usePresentations } from '../../presentations/context-value'
-import { readImage } from '../../media/readImage'
 import { EditorControls } from '../components/EditorControls'
 import { SlideCanvas } from '../components/SlideCanvas'
-import { ThumbnailPicker } from '../../media/ThumbnailPicker'
 import { ElementDialog } from '../elements/ElementDialog'
 import { SlideEditorCanvas } from '../components/SlideEditorCanvas'
 import type { HistoryFocus } from '../history/elementHistory'
 import { EditorToolbar } from '../components/EditorToolbar'
 import { useEditorShortcuts } from '../hooks/useEditorShortcuts'
 import { useSlideEditor } from '../hooks/useSlideEditor'
-import { newElement, type ElementType, type SlideElement } from '../../slides/elements/model'
+import { newElement, type ElementType } from '../../slides/elements/model'
 import { PresentationTools } from '../components/PresentationTools'
 import { usePresentationActions } from '../hooks/usePresentationActions'
 import { BackgroundDialog } from '../components/BackgroundDialog'
 import { SlideControlPanel } from '../components/SlideControlPanel'
 import { RevisionHistory } from '../components/RevisionHistory'
+import { EditTitleDialog } from '../dialogs/EditTitleDialog'
+import { EditThumbnailDialog } from '../dialogs/EditThumbnailDialog'
+import { DeletePresentationDialog } from '../dialogs/DeletePresentationDialog'
+import type { EditorDialog } from '../dialogs/types'
 import { openPreview } from '../../preview/openPreview'
 import '../elements/elements.css'
 import './PresentationPage.css'
@@ -29,33 +30,26 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
   const { restoreRevision } = useEditorSession()
   const { id, slideNumber } = useParams()
   const navigate = useNavigate()
-  const titleForm = useForm({ initialValues: { name: '' } })
-  const thumbnailForm = useForm({ initialValues: { file: null as File | null } })
   const editor = useSlideEditor(id, onError)
   const actions = usePresentationActions(id, onError)
-  const [panel, setPanel] = useState<'slides' | 'background' | 'revisions' | null>(null)
-  const [backgroundTarget, setBackgroundTarget] = useState<string | null>(null)
-  const [elementDialog, setElementDialog] = useState<{
-    slideId: string
-    element: SlideElement
-    editing: boolean
-  } | null>(null)
+  const [dialog, setDialog] = useState<EditorDialog | null>(null)
   const [marqueeActive, setMarqueeActive] = useState(false)
   const [selection, setSelection] = useState<HistoryFocus | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [dialog, setDialog] = useState<'delete' | 'title' | 'thumbnail' | null>(null)
-  const thumbnail = thumbnailForm.values.file
   const presentation = store?.presentations.find((item) => item.id === id)
   const current = Number(slideNumber) - 1
   const slide = presentation?.slides[current]
-  const backgroundSlide = presentation?.slides.find((item) => item.id === backgroundTarget)
+  const backgroundSlide =
+    dialog?.type === 'background'
+      ? presentation?.slides.find((item) => item.id === dialog.slideId)
+      : undefined
   const selectedIds =
     slide && selection?.slideId === slide.id
       ? selection.elementIds.filter((id) => slide.elements.some((element) => element.id === id))
       : []
 
   function openElement(type: ElementType) {
-    if (slide) setElementDialog({ slideId: slide.id, element: newElement(type), editing: false })
+    if (slide)
+      setDialog({ type: 'element', slideId: slide.id, element: newElement(type), editing: false })
   }
 
   function goToSlide(index: number) {
@@ -100,26 +94,6 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
     if (actions.deletePresentation()) navigate('/dashboard')
   }
 
-  function editTitle(values: typeof titleForm.values) {
-    if (actions.rename(values.name)) setDialog(null)
-  }
-
-  async function editThumbnail() {
-    if (!thumbnail) return
-    setBusy(true)
-    try {
-      const image = await readImage(thumbnail)
-      if (actions.setThumbnail(image)) {
-        setDialog(null)
-        thumbnailForm.reset()
-      }
-    } catch (error) {
-      onError(error instanceof Error ? error.message : 'Could not read image.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
   if (!store)
     return (
       <Container size="xl">
@@ -156,14 +130,10 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
     <Container size="xl" className="editor">
       <EditorControls
         name={presentation.name}
-        busy={busy}
         saveStatus={saveStatus}
-        onDeletePresentation={() => setDialog('delete')}
-        onEditTitle={() => {
-          titleForm.setFieldValue('name', presentation.name)
-          setDialog('title')
-        }}
-        onEditThumbnail={() => setDialog('thumbnail')}
+        onDeletePresentation={() => setDialog({ type: 'delete' })}
+        onEditTitle={() => setDialog({ type: 'title' })}
+        onEditThumbnail={() => setDialog({ type: 'thumbnail' })}
         onAddSlide={addSlide}
         onDeleteSlide={deleteSlide}
       />
@@ -173,17 +143,14 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
         </Button>
       )}
       <PresentationTools
-        onSlides={() => setPanel('slides')}
-        onBackground={() => {
-          setBackgroundTarget(slide.id)
-          setPanel('background')
-        }}
+        onSlides={() => setDialog({ type: 'slides' })}
+        onBackground={() => setDialog({ type: 'background', slideId: slide.id })}
         onPreview={() => {
           void openPreview(`/preview/${id}/slides/${current + 1}`, flushSave).catch((error) =>
             onError(error instanceof Error ? error.message : 'Could not open preview.'),
           )
         }}
-        onRevisions={() => setPanel('revisions')}
+        onRevisions={() => setDialog({ type: 'revisions' })}
       />
       <EditorToolbar
         onAddElement={openElement}
@@ -216,7 +183,9 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
             selection={selectedIds}
             onSelectionChange={(elementIds) => setSelection({ slideId: slide.id, elementIds })}
             marqueeActive={marqueeActive}
-            onEdit={(element) => setElementDialog({ slideId: slide.id, element, editing: true })}
+            onEdit={(element) =>
+              setDialog({ type: 'element', slideId: slide.id, element, editing: true })
+            }
             onDelete={(ids) => {
               editor.deleteElements(slide.id, ids)
             }}
@@ -226,26 +195,26 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
           />
         }
       />
-      {panel === 'background' && backgroundSlide && (
+      {dialog?.type === 'background' && backgroundSlide && (
         <BackgroundDialog
           key={backgroundSlide.id}
           presentation={presentation}
           slide={backgroundSlide}
-          onClose={() => setPanel(null)}
+          onClose={() => setDialog(null)}
           onError={onError}
           onApply={(scope, background) =>
             !!actions.setBackground(backgroundSlide.id, scope, background)
           }
         />
       )}
-      {panel === 'slides' && (
+      {dialog?.type === 'slides' && (
         <SlideControlPanel
           presentation={presentation}
           currentId={slide.id}
-          onClose={() => setPanel(null)}
+          onClose={() => setDialog(null)}
           onNavigate={(slideId) => {
             goToSlide(presentation.slides.findIndex((item) => item.id === slideId))
-            setPanel(null)
+            setDialog(null)
           }}
           onReorder={(slides) => {
             if (actions.reorderSlides(slides))
@@ -260,14 +229,14 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
           }}
         />
       )}
-      {panel === 'revisions' && (
+      {dialog?.type === 'revisions' && (
         <RevisionHistory
           presentation={presentation}
-          onClose={() => setPanel(null)}
+          onClose={() => setDialog(null)}
           onRestore={(revision) => {
             try {
               restoreRevision(presentation.id, revision.id)
-              setPanel(null)
+              setDialog(null)
               setSelection(null)
               navigate(`/presentations/${id}/slides/1`)
             } catch (error) {
@@ -276,75 +245,37 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
           }}
         />
       )}
-      {elementDialog && (
+      {dialog?.type === 'element' && (
         <ElementDialog
-          key={`${elementDialog.slideId}:${elementDialog.element.id}`}
-          initial={elementDialog.element}
-          editing={elementDialog.editing}
-          onClose={() => setElementDialog(null)}
+          key={`${dialog.slideId}:${dialog.element.id}`}
+          initial={dialog.element}
+          editing={dialog.editing}
+          onClose={() => setDialog(null)}
           onError={onError}
           onSave={(element) =>
-            elementDialog.editing
-              ? editor.updateElement(elementDialog.slideId, element)
-              : editor.addElement(elementDialog.slideId, element)
+            dialog.editing
+              ? editor.updateElement(dialog.slideId, element)
+              : editor.addElement(dialog.slideId, element)
           }
         />
       )}
-      <Modal
-        opened={dialog === 'delete'}
-        onClose={() => setDialog(null)}
-        title="Delete presentation"
-        centered
-      >
-        <Text>Are you sure?</Text>
-        <Group justify="flex-end" mt="lg">
-          <Button onClick={() => setDialog(null)} variant="default">
-            No
-          </Button>
-          <Button color="red" onClick={deletePresentation} loading={busy}>
-            Yes
-          </Button>
-        </Group>
-      </Modal>
-      <Modal
-        opened={dialog === 'title'}
-        onClose={() => setDialog(null)}
-        title="Edit title"
-        centered
-      >
-        <form onSubmit={titleForm.onSubmit(editTitle)}>
-          <Stack>
-            <TextInput
-              label="Presentation title"
-              name="name"
-              {...titleForm.getInputProps('name')}
-              required
-            />
-            <Button type="submit" loading={busy}>
-              Save title
-            </Button>
-          </Stack>
-        </form>
-      </Modal>
-      <Modal
-        opened={dialog === 'thumbnail'}
-        onClose={() => setDialog(null)}
-        title="Update thumbnail"
-        centered
-      >
-        <form onSubmit={thumbnailForm.onSubmit(editThumbnail)}>
-          <Stack>
-            <ThumbnailPicker
-              label="Thumbnail image"
-              file={thumbnail}
-              onChange={(file) => thumbnailForm.setFieldValue('file', file)}
-            />
-            <Button type="submit" loading={busy} disabled={!thumbnail}>
-              Save thumbnail
-            </Button>
-          </Stack>
-        </form>
-      </Modal>
+      {dialog?.type === 'delete' && (
+        <DeletePresentationDialog onClose={() => setDialog(null)} onDelete={deletePresentation} />
+      )}
+      {dialog?.type === 'title' && (
+        <EditTitleDialog
+          name={presentation.name}
+          onClose={() => setDialog(null)}
+          onSave={(name) => !!actions.rename(name)}
+        />
+      )}
+      {dialog?.type === 'thumbnail' && (
+        <EditThumbnailDialog
+          onClose={() => setDialog(null)}
+          onSave={(image) => !!actions.setThumbnail(image)}
+          onError={onError}
+        />
+      )}
     </Container>
   )
 }
