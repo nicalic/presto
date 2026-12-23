@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { MantineProvider } from '@mantine/core'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import { EditorToolbar } from '../editor/EditorToolbar'
+import { EditorToolbar } from '../components/EditorToolbar'
 
 it('shows selection and availability and dispatches enabled toolbar actions', () => {
   const onAddElement = vi.fn()

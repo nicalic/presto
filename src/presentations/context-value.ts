@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { ElementHistoryApi } from './history/useElementHistory'
+import type { ElementHistoryApi } from '../editor/history/useElementHistory'
 import type { PrestoStore } from './store'
 
 export type SaveStatus = 'saved' | 'saving' | 'error'

@@ -1,5 +1,5 @@
-import type { PrestoStore } from '../store'
-import { elementValidationError, type Bounds, type SlideElement } from '../../slides/elements/model'
+import type { PrestoStore } from '../presentations/store'
+import { elementValidationError, type Bounds, type SlideElement } from '../slides/elements/model'
 
 export type ElementChange = (_elements: SlideElement[]) => SlideElement[]
 

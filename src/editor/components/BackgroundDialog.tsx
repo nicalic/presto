@@ -10,7 +10,7 @@ import {
   Stack,
   TextInput,
 } from '@mantine/core'
-import type { Presentation, Slide } from '../store'
+import type { Presentation, Slide } from '../../presentations/store'
 import {
   backgroundSchema,
   backgroundStyle,

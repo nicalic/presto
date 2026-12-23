@@ -4,7 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 import { AuthProvider } from '../../../auth/AuthProvider'
 import App from '../../../App'
-import type { Presentation, PrestoStore } from '../../store'
+import type { Presentation, PrestoStore } from '../../../presentations/store'
 
 export async function renderEditor(presentation: Presentation, others: Presentation[] = []) {
   let store: PrestoStore = { presentations: [presentation, ...others] }

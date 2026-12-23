@@ -1,6 +1,6 @@
-import { usePresentations } from '../context-value'
+import { usePresentations } from '../../presentations/context-value'
 import type { Background } from '../../slides/background'
-import type { Presentation, Slide } from '../store'
+import type { Presentation, Slide } from '../../presentations/store'
 
 export function usePresentationActions(
   id: string | undefined,

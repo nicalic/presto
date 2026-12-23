@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { MantineProvider } from '@mantine/core'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import { AddElementMenu } from '../editor/AddElementMenu'
+import { AddElementMenu } from '../components/AddElementMenu'
 
 it.each(['click', 'hover'])(
   'opens the element dropdown on %s and selects an element',

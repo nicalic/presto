@@ -5,7 +5,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../../auth/AuthProvider'
 import App from '../../App'
-import { newPresentation, type PrestoStore } from '../store'
+import { newPresentation, type PrestoStore } from '../../presentations/store'
 
 afterEach(() => vi.restoreAllMocks())
 

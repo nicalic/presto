@@ -9,7 +9,7 @@ import { DashboardPage } from './presentations/pages/DashboardPage'
 import { PreviewPage } from './presentations/pages/PreviewPage'
 import { SaveAndLogoutButton } from './presentations/components/SaveAndLogoutButton'
 import { LandingPage } from './pages/LandingPage'
-import { PresentationPage } from './presentations/pages/PresentationPage'
+import { PresentationPage } from './editor/pages/PresentationPage'
 import './App.css'
 
 function Application({ onError }: { onError: (_message: string) => void }) {

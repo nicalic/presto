@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import type { PrestoStore } from '../store'
-import { updateSlideElements, type ElementChange } from '../editor/operations'
+import type { PrestoStore } from '../../presentations/store'
+import { updateSlideElements, type ElementChange } from '../operations'
 import {
   availableHistory,
   EMPTY_HISTORY,

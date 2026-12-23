@@ -3,7 +3,7 @@ import { DragDropProvider } from '@dnd-kit/react'
 import { useSortable } from '@dnd-kit/react/sortable'
 import { move } from '@dnd-kit/helpers'
 import { GripVertical } from 'lucide-react'
-import type { Presentation, Slide } from '../store'
+import type { Presentation, Slide } from '../../presentations/store'
 import { SlideRenderer } from '../../slides/components/SlideRenderer'
 import './SlideControlPanel.css'
 

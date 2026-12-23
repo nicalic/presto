@@ -7,7 +7,7 @@ import { PresentationProvider } from '../PresentationProvider'
 import { usePresentations } from '../context-value'
 import { newPresentation, type PrestoStore } from '../store'
 import { newElement } from '../../slides/elements/model'
-import { addElement, updateElement, updateSlideElements } from '../editor/operations'
+import { addElement, updateElement, updateSlideElements } from '../../editor/operations'
 
 const deck = newPresentation('Demo', '', '')
 const slideId = deck.slides[0].id

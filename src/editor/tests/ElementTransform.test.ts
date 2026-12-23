@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import { useElementTransform } from '../editor/useElementTransform'
+import { useElementTransform } from '../hooks/useElementTransform'
 import { newElement } from '../../slides/elements/model'
 
 function setup() {

@@ -1,7 +1,7 @@
 import { ActionIcon, Button, Group, Text, Title, Tooltip } from '@mantine/core'
 import { Image, Pencil } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import type { SaveStatus } from '../context-value'
+import type { SaveStatus } from '../../presentations/context-value'
 import './EditorControls.css'
 
 type Props = {

@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
 import { createDraft, elementFromDraft } from '../elements/elementDraft'
 import { newElement, type ElementType } from '../../slides/elements/model'
-import { addElement, updateElement, updateSlideElements } from '../editor/operations'
-import { newPresentation } from '../store'
+import { addElement, updateElement, updateSlideElements } from '../operations'
+import { newPresentation } from '../../presentations/store'
 
 it.each(['text', 'image', 'video', 'code'] as ElementType[])(
   'builds a validated %s draft without unsafe type patches',

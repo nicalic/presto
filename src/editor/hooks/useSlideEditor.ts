@@ -1,11 +1,11 @@
-import { usePresentations } from '../context-value'
+import { usePresentations } from '../../presentations/context-value'
 import {
   addElement,
   updateElement,
   deleteElements,
   transformElements,
   type ElementChange,
-} from './operations'
+} from '../operations'
 import { availableHistory, EMPTY_HISTORY, type HistoryDirection } from '../history/elementHistory'
 import type { Bounds, SlideElement } from '../../slides/elements/model'
 

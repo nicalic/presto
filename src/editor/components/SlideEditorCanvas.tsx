@@ -3,9 +3,9 @@ import Moveable from 'react-moveable'
 import Selecto from 'react-selecto'
 import { EditableElement } from '../elements/EditableElement'
 import type { Bounds, SlideElement } from '../../slides/elements/model'
-import type { Slide } from '../store'
+import type { Slide } from '../../presentations/store'
 import { backgroundStyle, type Background } from '../../slides/background'
-import { useElementTransform } from './useElementTransform'
+import { useElementTransform } from '../hooks/useElementTransform'
 
 type Props = {
   background?: Background
