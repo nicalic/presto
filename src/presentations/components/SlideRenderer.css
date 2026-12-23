@@ -1,0 +1,28 @@
+.slide-renderer {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.rendered-element {
+  position: absolute;
+  font-size: calc(100cqw / 60);
+}
+
+.slide-thumbnail {
+  pointer-events: none;
+  user-select: none;
+}
+
+.slide-thumbnail .element-text,
+.slide-thumbnail .element-code {
+  overflow: hidden;
+}
+
+.slide-renderer .slide-number {
+  left: 1%;
+  bottom: 1%;
+  font-size: clamp(6px, 1.5cqw, 16px);
+}

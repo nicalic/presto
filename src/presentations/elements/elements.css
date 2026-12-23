@@ -11,36 +11,6 @@
 .slide-element:focus-visible {
   outline: 2px solid #7950f2;
 }
-.element-text,
-.element-code {
-  width: 100%;
-  height: 100%;
-  overflow: auto;
-  margin: 0;
-  text-align: left;
-}
-.element-text {
-  white-space: pre-wrap;
-}
-.element-code {
-  font-family: monospace;
-  white-space: pre;
-}
-.element-code .hljs {
-  padding: 0;
-  background: transparent;
-}
-.element-image,
-.element-video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-.element-image {
-  object-fit: contain;
-  user-select: none;
-}
 .video-interaction-cover {
   position: absolute;
   inset: 0;

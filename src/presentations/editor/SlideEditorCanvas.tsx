@@ -4,9 +4,11 @@ import Selecto from 'react-selecto'
 import { EditableElement } from '../elements/EditableElement'
 import type { Bounds, SlideElement } from '../elements/model'
 import type { Slide } from '../store'
+import { backgroundStyle, type Background } from '../appearance/background'
 import { useElementTransform } from './useElementTransform'
 
 type Props = {
+  background?: Background
   slide: Slide
   slideNumber: number
   selection: string[]
@@ -19,6 +21,7 @@ type Props = {
 
 export function SlideEditorCanvas({
   slide,
+  background,
   slideNumber,
   selection,
   onSelectionChange,
@@ -69,6 +72,7 @@ export function SlideEditorCanvas({
   return (
     <div
       id={id}
+      style={backgroundStyle(background)}
       ref={setCanvas}
       className={`slide-canvas${marqueeActive ? ' marquee-active' : ''}`}
       role="group"
