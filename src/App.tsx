@@ -3,6 +3,7 @@ import { Alert, Anchor, Button, Group, Modal } from '@mantine/core'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './auth/context-value'
 import { ProtectedRoute } from './auth/ProtectedRoute'
+import { EditorSessionProvider } from './editor/history/EditorSessionProvider'
 import { PresentationProvider } from './presentations/PresentationProvider'
 import { AuthPage } from './auth/AuthPage'
 import { DashboardPage } from './dashboard/DashboardPage'
@@ -72,7 +73,9 @@ function App() {
   return (
     <>
       {token ? (
-        <PresentationProvider onError={setError}>{application}</PresentationProvider>
+        <PresentationProvider onError={setError}>
+          <EditorSessionProvider>{application}</EditorSessionProvider>
+        </PresentationProvider>
       ) : (
         application
       )}

@@ -40,3 +40,21 @@ export function captureRevisions(
     }),
   }
 }
+
+/** Restores a copied snapshot while retaining the presentation's complete revision list. */
+export function restoreRevisionContent(
+  store: PrestoStore,
+  presentationId: string,
+  revisionId: string,
+): PrestoStore {
+  const presentation = store.presentations.find((item) => item.id === presentationId)
+  if (!presentation) throw new Error('This presentation no longer exists.')
+  const revision = presentation.revisions?.find((item) => item.id === revisionId)
+  if (!revision) throw new Error('This revision no longer exists.')
+  return {
+    ...store,
+    presentations: store.presentations.map((item) =>
+      item.id === presentationId ? { ...item, ...structuredClone(revision.content) } : item,
+    ),
+  }
+}

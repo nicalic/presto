@@ -1,3 +1,4 @@
+import { useEditorSession } from '../history/context-value'
 import { usePresentations } from '../../presentations/context-value'
 import {
   addElement,
@@ -13,7 +14,8 @@ export function useSlideEditor(
   presentationId: string | undefined,
   onError: (_message: string) => void,
 ) {
-  const { store, elementHistory } = usePresentations()
+  const { store } = usePresentations()
+  const { elementHistory } = useEditorSession()
   const presentation = store?.presentations.find((item) => item.id === presentationId)
   const history = availableHistory(
     elementHistory.histories[presentationId || ''] || EMPTY_HISTORY,

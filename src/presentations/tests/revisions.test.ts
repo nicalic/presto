@@ -1,6 +1,11 @@
 import { expect, it } from 'vitest'
 import { newPresentation } from '../store'
-import { captureRevisions, createRevision, REVISION_INTERVAL } from '../revisions/revisions'
+import {
+  captureRevisions,
+  createRevision,
+  restoreRevisionContent,
+  REVISION_INTERVAL,
+} from '../revisions/revisions'
 
 it('captures an initial baseline and spaces later snapshots at least one minute apart', () => {
   const deck = newPresentation('Original', '', '')
@@ -44,4 +49,27 @@ it('snapshots slide overrides and defaults without embedding earlier revisions',
   expect(revision.content.slides[0].elements).toEqual([])
   expect(revision.content.defaultBackground).toEqual({ type: 'solid', color: '#123456' })
   expect(revision.content).not.toHaveProperty('revisions')
+})
+
+it('restores copied content and keeps revision history without changing the saved snapshot', () => {
+  const deck = newPresentation('Original', '', '')
+  const revision = createRevision(deck, 1000)
+  const edited = {
+    ...deck,
+    name: 'Edited',
+    slides: [{ id: 'new', elements: [] }],
+    revisions: [revision],
+  }
+  const result = restoreRevisionContent({ presentations: [edited] }, deck.id, revision.id)
+    .presentations[0]
+  expect(result.name).toBe('Original')
+  expect(result.slides).toEqual(deck.slides)
+  expect(result.slides).not.toBe(revision.content.slides)
+  expect(result.revisions).toEqual([revision])
+  expect(() => restoreRevisionContent({ presentations: [] }, deck.id, revision.id)).toThrow(
+    'presentation no longer exists',
+  )
+  expect(() => restoreRevisionContent({ presentations: [edited] }, deck.id, 'missing')).toThrow(
+    'revision no longer exists',
+  )
 })

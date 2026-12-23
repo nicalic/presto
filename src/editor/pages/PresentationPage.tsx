@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useEditorSession } from '../history/context-value'
 import { useForm } from '@mantine/form'
 import { Button, Container, Group, Modal, Stack, Text, TextInput, Title } from '@mantine/core'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -25,16 +26,9 @@ import '../elements/elements.css'
 import './PresentationPage.css'
 
 export function PresentationPage({ onError }: { onError: (_message: string) => void }) {
-  const {
-    store,
-    loadError,
-    retryLoad,
-    retrySave,
-    saveStatus,
-    applyChange,
-    flushSave,
-    restoreRevision,
-  } = usePresentations()
+  const { store, loadError, retryLoad, retrySave, saveStatus, applyChange, flushSave } =
+    usePresentations()
+  const { restoreRevision } = useEditorSession()
   const { id, slideNumber } = useParams()
   const navigate = useNavigate()
   const titleForm = useForm({ initialValues: { name: '' } })
