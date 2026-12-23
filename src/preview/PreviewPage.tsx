@@ -2,9 +2,9 @@ import { useEffect } from 'react'
 import { Button, Container, Group, Paper, Text, Transition } from '@mantine/core'
 import { useDisclosure, useHotkeys, useReducedMotion } from '@mantine/hooks'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { usePresentations } from '../context-value'
-import { SlideRenderer } from '../../slides/components/SlideRenderer'
-import type { Presentation, Slide } from '../store'
+import { usePresentations } from '../presentations/context-value'
+import { SlideRenderer } from '../slides/components/SlideRenderer'
+import type { Presentation, Slide } from '../presentations/store'
 import './PreviewPage.css'
 
 function PreviewFrame({

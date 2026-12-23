@@ -20,7 +20,7 @@ import { usePresentationActions } from '../hooks/usePresentationActions'
 import { BackgroundDialog } from '../components/BackgroundDialog'
 import { SlideControlPanel } from '../components/SlideControlPanel'
 import { RevisionHistory } from '../components/RevisionHistory'
-import { openPreview } from '../../presentations/persistence/openPreview'
+import { openPreview } from '../../preview/openPreview'
 import '../elements/elements.css'
 import './PresentationPage.css'
 

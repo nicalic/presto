@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@mantine/core'
-import { useAuth } from '../../auth/context-value'
-import { usePresentations } from '../context-value'
+import { useAuth } from './context-value'
+import { usePresentations } from '../presentations/context-value'
 
 export function SaveAndLogoutButton({ onError }: { onError: (_message: string) => void }) {
   const { signOut } = useAuth()
