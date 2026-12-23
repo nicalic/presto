@@ -42,6 +42,7 @@ it('adds, edits, persists, and right-click deletes a text element', async () => 
   const block = await screen.findByRole('group', { name: 'text element' })
 
   expect(block).toHaveTextContent('Hello slides')
+  await screen.findByText('All changes saved')
   expect(store.presentations[0].slides[0].elements[0]).toMatchObject({
     type: 'text',
     x: 0,
@@ -59,6 +60,7 @@ it('adds, edits, persists, and right-click deletes a text element', async () => 
 
   await waitFor(() => expect(block).toHaveTextContent('Updated text'))
 
+  await screen.findByText('All changes saved')
   expect(store.presentations[0].slides[0].elements[0]).toMatchObject({ text: 'Updated text' })
 
   fireEvent.contextMenu(block)
@@ -67,5 +69,6 @@ it('adds, edits, persists, and right-click deletes a text element', async () => 
     expect(screen.queryByRole('group', { name: 'text element' })).not.toBeInTheDocument(),
   )
 
+  await screen.findByText('All changes saved')
   expect(store.presentations[0].slides[0].elements).toEqual([])
 })

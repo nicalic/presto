@@ -45,6 +45,7 @@ it('creates a deck, navigates slides, and deletes the deck', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Create' }))
   fireEvent.click(await screen.findByRole('link', { name: /Demo deck.*1 slide/ }))
   await screen.findByRole('heading', { name: 'Demo deck' })
+  await screen.findByText('All changes saved')
   expect(decks[0].slides).toHaveLength(1)
   fireEvent.click(screen.getByRole('button', { name: 'Delete slide' }))
   expect(
@@ -57,6 +58,7 @@ it('creates a deck, navigates slides, and deletes the deck', async () => {
   })
   fireEvent.click(screen.getByRole('button', { name: 'Save title' }))
   await screen.findByRole('heading', { name: 'Revised deck' })
+  await screen.findByText('All changes saved')
   expect(decks[0].name).toBe('Revised deck')
   await waitFor(() => expect(screen.getByRole('button', { name: 'New slide' })).toBeEnabled())
   fireEvent.click(screen.getByRole('button', { name: 'New slide' }))
@@ -67,7 +69,7 @@ it('creates a deck, navigates slides, and deletes the deck', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Delete Presentation' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Yes' }))
   await screen.findByText('No presentations yet. Create your first one.')
-  expect(decks).toHaveLength(0)
+  await waitFor(() => expect(decks).toHaveLength(0))
   expect(fetchMock).toHaveBeenCalled()
 })
 
@@ -109,7 +111,7 @@ it('preserves presentations saved by another tab before creating', async () => {
   })
   fireEvent.click(screen.getByRole('button', { name: 'Create' }))
   await screen.findByRole('link', { name: /New deck.*1 slide/ })
-  expect(decks.map((deck) => deck.name)).toEqual(['Other tab', 'New deck'])
+  await waitFor(() => expect(decks.map((deck) => deck.name)).toEqual(['Other tab', 'New deck']))
 })
 
 it('preserves concurrent deck changes when editing a title', async () => {
@@ -154,6 +156,7 @@ it('preserves concurrent deck changes when editing a title', async () => {
   })
   fireEvent.click(screen.getByRole('button', { name: 'Save title' }))
   await screen.findByRole('heading', { name: 'Renamed deck' })
+  await screen.findByText('All changes saved')
   expect(screen.getByRole('status', { name: '' }).textContent).toContain('All changes saved')
   expect(decks).toHaveLength(2)
   expect(decks[0].slides).toHaveLength(2)
