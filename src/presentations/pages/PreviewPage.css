@@ -1,0 +1,43 @@
+.preview-shell .main-content {
+  padding: 0;
+}
+
+.preview-shell .site-header {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0;
+  z-index: 1100;
+  background: transparent;
+  border: 0;
+}
+
+.preview-shell .brand {
+  display: none;
+}
+
+.preview-stage {
+  width: 100vw;
+  height: 100dvh;
+  position: relative;
+  overflow: hidden;
+}
+
+.preview-frame {
+  position: absolute;
+  inset: 0;
+}
+
+.preview-frame .slide-renderer {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.preview-controls {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  background: #ffffffe6;
+}
