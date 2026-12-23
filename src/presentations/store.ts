@@ -29,13 +29,17 @@ async function storeRequest(token: string, method: 'GET' | 'PUT', store?: Presto
 }
 
 /**
- * Loads the store and validates saved data, omitting presentations and elements that cannot
- * be read.
+ * Loads and validates the complete store. Invalid content blocks editing so a later save
+ * cannot silently discard it.
  */
 export async function getStore(token: string): Promise<PrestoStore> {
   const data = await storeRequest(token, 'GET')
-  const result = storeSchema.safeParse(data.store || {})
-  return result.success ? result.data : { presentations: [] }
+  const result = storeSchema.safeParse(data.store)
+  if (!result.success)
+    throw new Error(
+      'Saved presentation data could not be read. Nothing has been changed. Please retry or recover the stored data.',
+    )
+  return result.data
 }
 
 export async function saveStore(token: string, store: PrestoStore) {

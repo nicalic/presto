@@ -2,24 +2,17 @@ import { z } from 'zod'
 import { backgroundSchema } from '../slides/background'
 import { elementSchema } from '../slides/elements/schema'
 
-const elements = z.array(z.unknown()).transform((values) =>
-  values.flatMap((value) => {
-    const result = elementSchema.safeParse(value)
-    return result.success ? [result.data] : []
-  }),
-)
-
 export const slideSchema = z.looseObject({
   id: z.string(),
-  elements,
-  background: backgroundSchema.optional().catch(undefined),
+  elements: z.array(elementSchema),
+  background: backgroundSchema.optional(),
 })
 export const contentShape = {
   name: z.string(),
-  description: z.string().catch(''),
-  thumbnail: z.string().catch(''),
+  description: z.string().default(''),
+  thumbnail: z.string().default(''),
   slides: z.array(slideSchema).min(1),
-  defaultBackground: backgroundSchema.optional().catch(undefined),
+  defaultBackground: backgroundSchema.optional(),
 }
 export const revisionSchema = z.object({
   id: z.string(),
@@ -29,21 +22,14 @@ export const revisionSchema = z.object({
 export const presentationSchema = z.looseObject({
   id: z.string(),
   ...contentShape,
-  revisions: z.array(revisionSchema).optional().catch(undefined),
+  revisions: z.array(revisionSchema).optional(),
 })
 export type Slide = z.infer<typeof slideSchema>
 export type Presentation = z.infer<typeof presentationSchema>
 export type Revision = z.infer<typeof revisionSchema>
 export type PresentationContent = z.infer<typeof revisionSchema>['content']
 
+// Missing optional fields have defaults; invalid content must never disappear on a later save.
 export const storeSchema = z.looseObject({
-  presentations: z
-    .array(z.unknown())
-    .catch([])
-    .transform((values) =>
-      values.flatMap((value) => {
-        const result = presentationSchema.safeParse(value)
-        return result.success ? [result.data] : []
-      }),
-    ),
+  presentations: z.array(presentationSchema).default([]),
 })
