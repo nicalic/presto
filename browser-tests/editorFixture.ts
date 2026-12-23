@@ -35,7 +35,9 @@ export async function openEditor(page: Page) {
   ]
   deck.slides.push({ id: crypto.randomUUID(), elements: [] })
   let store: PrestoStore = { presentations: [deck] }
-  await page.route('**/store', async (route) => {
+  let writes = 0
+  let failing = false
+  await page.context().route('**/store', async (route) => {
     const method = route.request().method()
     const headers = {
       'access-control-allow-origin': '*',
@@ -46,14 +48,28 @@ export async function openEditor(page: Page) {
       await route.fulfill({ status: 204, headers })
       return
     }
-    if (method === 'PUT') store = route.request().postDataJSON().store as PrestoStore
+    if (method === 'PUT') {
+      writes++
+      if (failing) {
+        await route.fulfill({ status: 500, json: { error: 'Save failed' }, headers })
+        return
+      }
+      store = route.request().postDataJSON().store as PrestoStore
+    }
     await route.fulfill({ json: method === 'GET' ? { store } : {}, headers })
   })
   await page.addInitScript(() => localStorage.setItem('presto-token', 'browser-token'))
   await page.goto(`/presentations/${deck.id}/slides/1`)
   await expect(page.getByRole('heading', { name: deck.name })).toBeVisible()
 
-  return { getStore: () => store, deck }
+  return {
+    getStore: () => store,
+    getWrites: () => writes,
+    failSaves: (value: boolean) => {
+      failing = value
+    },
+    deck,
+  }
 }
 
 export async function drag(
