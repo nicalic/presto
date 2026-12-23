@@ -49,7 +49,7 @@ it('flushes edits made during an active request without losing the newer draft',
   })
   const controller = createPresentationPersistence(remote, save)
   controller.applyChange(rename('First'))
-  const first = controller.flush()
+  const first = controller.savePending()
   controller.applyChange(rename('Second'))
   const all = controller.flush()
   complete()
@@ -69,4 +69,26 @@ it('does not replace an edited draft when the initial query is delivered again',
   controller.applyChange(rename('Edited'))
   controller.initialize(original)
   expect(controller.getSnapshot().store!.presentations[0].name).toBe('Edited')
+})
+
+it('includes edits made during the first request when explicitly flushing all changes', async () => {
+  let remote = initial()
+  let complete!: () => void
+  const save = vi.fn(async (changes) => {
+    if (save.mock.calls.length === 1)
+      await new Promise<void>((resolve) => {
+        complete = resolve
+      })
+    remote = applyPresentationChanges(remote, changes)
+    return remote
+  })
+  const controller = createPresentationPersistence(remote, save)
+  controller.applyChange(rename('First'))
+  const flushed = controller.flush()
+  controller.applyChange(rename('Latest'))
+  complete()
+  await flushed
+  expect(remote.presentations[0].name).toBe('Latest')
+  expect(save).toHaveBeenCalledTimes(2)
+  expect(controller.getSnapshot().saveStatus).toBe('saved')
 })

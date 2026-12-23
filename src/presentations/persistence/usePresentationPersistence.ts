@@ -31,7 +31,7 @@ export function usePresentationPersistence(
   const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot)
   const scheduled = useDebouncedCallback(
     () => {
-      void controller.flush().catch(() => undefined)
+      void controller.savePending().catch(() => undefined)
     },
     { delay: AUTOSAVE_DELAY, flushOnUnmount: true },
   )

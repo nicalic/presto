@@ -47,10 +47,10 @@ export function createPresentationPersistence(initial: PrestoStore | null, save:
   }
 
   /** Serializes saves and leaves newer edits pending when an earlier request succeeds. */
-  async function flush(): Promise<void> {
+  async function savePending(): Promise<void> {
     if (flight) {
       await flight
-      return flush()
+      return savePending()
     }
     if (!pending.size) return
     const batch = new Map(pending)
@@ -86,6 +86,13 @@ export function createPresentationPersistence(initial: PrestoStore | null, save:
     await operation
   }
 
+  /** Used before preview or logout: also saves edits accepted while a request was running. */
+  async function flush() {
+    do {
+      await savePending()
+    } while (pending.size)
+  }
+
   return {
     getSnapshot: () => snapshot,
     /** Accepts the initial server load once; later query refreshes must not replace pending edits. */
@@ -99,6 +106,7 @@ export function createPresentationPersistence(initial: PrestoStore | null, save:
       }
     },
     applyChange,
+    savePending,
     flush,
   }
 }
