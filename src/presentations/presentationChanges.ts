@@ -5,6 +5,10 @@ type Change = { before: Presentation | undefined; after: Presentation | null }
 
 export type PresentationChanges = Map<string, Change>
 
+/**
+ * Combines unsaved edits per presentation, keeping the original state and the latest edited
+ * state.
+ */
 export function collectPresentationChanges(
   before: PrestoStore,
   after: PrestoStore,
@@ -23,6 +27,10 @@ export function collectPresentationChanges(
   }
 }
 
+/**
+ * Copies locally changed fields onto the server version, keeping server changes to other
+ * fields.
+ */
 function mergeFields<T extends object>(before: T, after: T, remote: T): T {
   return {
     ...remote,
@@ -32,6 +40,10 @@ function mergeFields<T extends object>(before: T, after: T, remote: T): T {
   }
 }
 
+/**
+ * Merges items by ID, applying local edits and ordering while keeping new server items.
+ * Refuses to edit an item that the server has already deleted.
+ */
 function mergeCollection<T extends { id: string }>(
   before: T[],
   after: T[],
@@ -82,6 +94,10 @@ function mergeCollection<T extends { id: string }>(
     })
 }
 
+/**
+ * Merges slide settings and element changes separately so unrelated server edits are
+ * preserved.
+ */
 function mergeSlide(before: Slide, after: Slide, remote: Slide): Slide {
   return {
     ...mergeFields(before, after, remote),
@@ -97,6 +113,7 @@ function mergeSlide(before: Slide, after: Slide, remote: Slide): Slide {
   }
 }
 
+/** Applies pending presentation edits to a fresh store before saving or displaying it. */
 export function applyPresentationChanges(
   store: PrestoStore,
   changes: PresentationChanges,

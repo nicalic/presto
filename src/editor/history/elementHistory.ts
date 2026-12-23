@@ -18,6 +18,10 @@ function equalElement(left: SlideElement | undefined, right: SlideElement | unde
   )
 }
 
+/**
+ * Records one undo step for a real content change, clears redo, and keeps the latest 50
+ * steps.
+ */
 export function recordElementChange(
   history: ElementHistory,
   slideId: string,
@@ -43,6 +47,7 @@ export function recordElementChange(
   return { past: [...history.past, entry].slice(-HISTORY_LIMIT), future: [] }
 }
 
+/** Removes undo and redo steps for slides that have been deleted. */
 export function availableHistory(history: ElementHistory, slideIds: string[]): ElementHistory {
   return {
     past: history.past.filter((entry) => slideIds.includes(entry.slideId)),
@@ -50,6 +55,10 @@ export function availableHistory(history: ElementHistory, slideIds: string[]): E
   }
 }
 
+/**
+ * Moves one step between undo and redo, returning the element content to restore without
+ * changing the store.
+ */
 export function stepHistory(
   history: ElementHistory,
   direction: HistoryDirection,

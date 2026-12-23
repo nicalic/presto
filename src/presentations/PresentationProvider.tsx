@@ -16,6 +16,10 @@ function PresentationSession({ onError, children }: Props) {
     persistence.getCurrentStore,
   )
 
+  /**
+   * Restores a copy of the saved content and clears undo history so old edits cannot undo
+   * the restoration.
+   */
   function restoreRevision(presentationId: string, revisionId: string) {
     const accepted = persistence.mutate((store) => ({
       ...store,
@@ -37,6 +41,10 @@ function PresentationSession({ onError, children }: Props) {
   )
 }
 
+/**
+ * Shares presentation state across routes. Changing the login token starts a fresh editing
+ * session.
+ */
 export function PresentationProvider(props: Props) {
   const { token } = useAuth()
   const [client] = useState(() => new QueryClient())

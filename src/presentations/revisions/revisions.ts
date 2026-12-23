@@ -3,6 +3,10 @@ import type { Revision } from '../schema'
 
 export const REVISION_INTERVAL = 60_000
 
+/**
+ * Copies presentation content into a restore point without nesting its existing revision
+ * history.
+ */
 export function createRevision(presentation: Presentation, now: number): Revision {
   const { name, description, thumbnail, slides, defaultBackground } = presentation
   return {
@@ -12,6 +16,10 @@ export function createRevision(presentation: Presentation, now: number): Revisio
   }
 }
 
+/**
+ * Preserves the starting content on the first edit, then records edited content at least one
+ * minute apart.
+ */
 export function captureRevisions(
   before: PrestoStore,
   after: PrestoStore,

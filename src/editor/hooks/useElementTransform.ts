@@ -16,6 +16,10 @@ export function useElementTransform(
 ) {
   const gesture = useRef<Gesture | null>(null)
 
+  /**
+   * Captures the canvas size and selected element bounds so every movement uses the same
+   * starting point.
+   */
   function begin(targets: (HTMLElement | SVGElement)[]) {
     const rect = canvas?.getBoundingClientRect()
     if (!rect?.width || !rect.height) return false
@@ -35,6 +39,10 @@ export function useElementTransform(
     return true
   }
 
+  /**
+   * Shows Moveable’s current result on screen and records percentage bounds without saving
+   * each movement.
+   */
   function preview(event: DragFrame | ResizeFrame) {
     const current = gesture.current
     const frame = current?.frames.find((item) => item.target === event.target)
@@ -56,6 +64,10 @@ export function useElementTransform(
     }
   }
 
+  /**
+   * Clears temporary styles and saves a completed gesture as one edit. Cancelled gestures
+   * keep their original bounds.
+   */
   function finish(event: { isDrag: boolean; inputEvent?: Event }) {
     const current = gesture.current
     gesture.current = null

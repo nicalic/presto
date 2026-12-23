@@ -3,6 +3,10 @@ import { elementValidationError, type Bounds, type SlideElement } from '../slide
 
 export type ElementChange = (_elements: SlideElement[]) => SlideElement[]
 
+/**
+ * Applies and validates an element change, returning a new store while leaving unrelated
+ * slides untouched.
+ */
 export function updateSlideElements(
   store: PrestoStore,
   presentationId: string,
@@ -63,6 +67,10 @@ export function deleteElements(ids: string[]): ElementChange {
   }
 }
 
+/**
+ * Combines the bounds from a drag or resize into one element change, including group
+ * movements.
+ */
 export function transformElements(changes: Record<string, Bounds>): ElementChange {
   return (elements) => {
     requireElements(elements, Object.keys(changes))

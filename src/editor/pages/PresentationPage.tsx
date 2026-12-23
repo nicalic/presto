@@ -54,6 +54,10 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
       ? selection.elementIds.filter((id) => slide.elements.some((element) => element.id === id))
       : []
 
+  /**
+   * Accepts a local presentation change and handles form errors; autosave sends the change
+   * to the server later.
+   */
   async function persist(change: (_current: PrestoStore) => PrestoStore) {
     if (busy) return null
     setBusy(true)
@@ -89,6 +93,10 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
     navigate(`/presentations/${id}/slides/${index + 1}`)
   }
 
+  /**
+   * Follows the undo or redo step to its slide and restores the selection of affected
+   * elements.
+   */
   function restoreHistory(direction: 'undo' | 'redo') {
     const focus = direction === 'undo' ? editor.undo() : editor.redo()
     if (!focus || !presentation) return
@@ -118,6 +126,10 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
       navigate(`/presentations/${id}/slides/${slides.findIndex((item) => item.id === slideId) + 1}`)
   }
 
+  /**
+   * Deletes the current slide and chooses the nearest remaining slide, while preventing an
+   * empty presentation.
+   */
   async function deleteSlide() {
     const slideId = slide?.id
     if (!slideId) return

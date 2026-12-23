@@ -31,6 +31,10 @@ export function ElementDialog({ initial, editing, onClose, onSave, onError }: Pr
   const [file, setFile] = useState<File | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
+  /**
+   * Reads any selected image, validates the form values, and closes only after the editor
+   * accepts the element.
+   */
   async function submit(values: ElementDraft) {
     setSubmitting(true)
 

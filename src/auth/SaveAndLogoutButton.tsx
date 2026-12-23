@@ -8,6 +8,10 @@ export function SaveAndLogoutButton({ onError }: { onError: (_message: string) =
   const { flushSave } = usePresentations()
   const [busy, setBusy] = useState(false)
 
+  /**
+   * Saves pending edits before signing out. If saving fails, the user stays signed in and
+   * can retry.
+   */
   async function logout() {
     setBusy(true)
     try {

@@ -13,6 +13,7 @@ import {
 
 type Mutate = (_change: (_store: PrestoStore) => PrestoStore) => Promise<PrestoStore>
 
+/** Keeps separate undo histories for each presentation throughout the signed-in session. */
 export function useElementHistory(mutate: Mutate, getStore: () => PrestoStore | null) {
   const [histories, setHistories] = useState<Record<string, ElementHistory>>({})
   const latest = useRef<Record<string, ElementHistory>>({})
@@ -22,6 +23,7 @@ export function useElementHistory(mutate: Mutate, getStore: () => PrestoStore | 
     setHistories(latest.current)
   }
 
+  /** Applies an element change and records its before and after content as one undo step. */
   function edit(
     presentationId: string,
     slideId: string,
@@ -50,6 +52,10 @@ export function useElementHistory(mutate: Mutate, getStore: () => PrestoStore | 
     return persisted
   }
 
+  /**
+   * Applies an undo or redo step and returns the slide and surviving elements the editor
+   * should focus.
+   */
   function restore(
     presentationId: string,
     direction: HistoryDirection,

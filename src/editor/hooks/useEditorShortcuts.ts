@@ -7,6 +7,10 @@ type Props = {
   onNext: () => void
 }
 
+/**
+ * Handles editor shortcuts while leaving typing, menus, and open dialogs to their own
+ * keyboard controls.
+ */
 export function useEditorShortcuts({ onUndo, onRedo, onPrevious, onNext }: Props) {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {

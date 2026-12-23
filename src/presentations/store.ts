@@ -28,6 +28,10 @@ async function storeRequest(token: string, method: 'GET' | 'PUT', store?: Presto
   return data
 }
 
+/**
+ * Loads the store and validates saved data, omitting presentations and elements that cannot
+ * be read.
+ */
 export async function getStore(token: string): Promise<PrestoStore> {
   const data = await storeRequest(token, 'GET')
   const result = storeSchema.safeParse(data.store || {})
@@ -38,6 +42,10 @@ export async function saveStore(token: string, store: PrestoStore) {
   await storeRequest(token, 'PUT', store)
 }
 
+/**
+ * Reads the latest server store before applying an edit. A browser lock coordinates writes
+ * across tabs when available.
+ */
 export async function updateStore(
   token: string,
   change: (_current: PrestoStore) => PrestoStore,

@@ -35,10 +35,15 @@ export function createDraft(element: SlideElement): ElementDraft {
   }
 }
 
+/** Treats an empty number field as invalid instead of converting it to zero. */
 function number(value: number | string): number {
   return typeof value === 'string' && !value.trim() ? NaN : Number(value)
 }
 
+/**
+ * Builds and validates the saved element from form values, keeping its original ID and
+ * position.
+ */
 export function elementFromDraft(initial: SlideElement, draft: ElementDraft): SlideElement {
   const base = {
     id: initial.id,

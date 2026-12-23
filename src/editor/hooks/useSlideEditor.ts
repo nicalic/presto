@@ -20,6 +20,10 @@ export function useSlideEditor(
     presentation?.slides.map((slide) => slide.id) || [],
   )
 
+  /**
+   * Returns whether the local edit was accepted so dialogs can close; autosave handles the
+   * server request later.
+   */
   function execute(slideId: string, change: ElementChange): boolean {
     try {
       if (!presentationId) throw new Error('No presentation is open.')

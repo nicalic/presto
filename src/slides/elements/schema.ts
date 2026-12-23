@@ -2,6 +2,10 @@ import { z } from 'zod'
 
 export const FONT_FAMILIES = ['Inter', 'Lora', 'Montserrat'] as const
 
+/**
+ * Accepts supported HTTPS YouTube embed URLs and removes query options so playback settings
+ * are controlled by the app.
+ */
 export function youtubeUrl(value: string): string | null {
   try {
     const url = new URL(value)

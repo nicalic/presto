@@ -15,6 +15,7 @@ type ThumbnailProps = {
   onNavigate: (_id: string) => void
 }
 
+/** Keeps reordering on the drag handle so clicking the thumbnail can navigate to its slide. */
 function SortableThumbnail({ slide, index, presentation, currentId, onNavigate }: ThumbnailProps) {
   const { ref, handleRef, isDragging } = useSortable({ id: slide.id, index })
 

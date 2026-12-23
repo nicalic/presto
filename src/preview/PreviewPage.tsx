@@ -7,6 +7,10 @@ import { SlideRenderer } from '../slides/components/SlideRenderer'
 import type { Presentation, Slide } from '../presentations/store'
 import './PreviewPage.css'
 
+/**
+ * Fades in each newly selected slide, disabling the animation when reduced motion is
+ * requested.
+ */
 function PreviewFrame({
   slide,
   presentation,

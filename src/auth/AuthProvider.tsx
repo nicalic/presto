@@ -12,6 +12,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(value)
   }
 
+  /**
+   * Clears the local session only after the server confirms logout, keeping the user signed
+   * in if the request fails.
+   */
   async function signOut() {
     if (!token) return
     await logout(token)

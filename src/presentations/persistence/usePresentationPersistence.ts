@@ -12,6 +12,7 @@ import type { SaveStatus } from '../context-value'
 
 export const AUTOSAVE_DELAY = 2000
 
+/** Keeps edits visible immediately and saves them after two seconds without further changes. */
 export function usePresentationPersistence(
   token: string | null,
   onError: (_message: string) => void,
@@ -50,6 +51,10 @@ export function usePresentationPersistence(
     return latest.current || query.data || null
   }
 
+  /**
+   * Saves pending changes, waiting for any earlier request to finish. Failed changes stay
+   * pending for retry.
+   */
   async function flushSave(): Promise<void> {
     scheduled.cancel()
     if (flight.current) {
@@ -83,6 +88,10 @@ export function usePresentationPersistence(
     await operation
   }
 
+  /**
+   * Applies a local edit and schedules autosave. The returned promise does not wait for the
+   * server.
+   */
   function mutate(change: (_current: PrestoStore) => PrestoStore): Promise<PrestoStore> {
     const before = getCurrentStore()
     if (!token || !before) throw new Error('Presentations have not loaded yet.')

@@ -8,6 +8,10 @@ export function usePresentationActions(
 ) {
   const { mutate } = usePresentations()
 
+  /**
+   * Changes the latest local presentation and reports whether the change was accepted for
+   * autosave.
+   */
   function update(change: (_presentation: Presentation) => Presentation): boolean {
     try {
       const accepted = mutate((store) => {

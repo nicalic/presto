@@ -41,6 +41,10 @@ export function SlideEditorCanvas({
     if (!moveable.current?.isDragging()) moveable.current?.updateRect()
   }, [selection, slide.elements, canvas])
 
+  /**
+   * Updates selection before handing a drag to Moveable. Shift, Ctrl, and Cmd clicks change
+   * selection without starting a drag.
+   */
   function start(event: MouseEvent<HTMLDivElement> | TouchEvent<HTMLDivElement>) {
     if ('button' in event && event.button !== 0) return
     const target = event.target as HTMLElement

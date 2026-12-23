@@ -20,6 +20,10 @@ import {
 import { ThumbnailPicker } from '../../media/ThumbnailPicker'
 import { readImage } from '../../media/readImage'
 
+/**
+ * Expands a saved background into fields the form can edit, filling unused fields with
+ * defaults.
+ */
 function fields(background: Background) {
   return {
     type: background.type,

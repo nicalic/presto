@@ -10,6 +10,10 @@ type Props = {
   thumbnail?: boolean
 }
 
+/**
+ * Renders content for previews and thumbnails, using the presentation background when the
+ * slide has no override.
+ */
 export function SlideRenderer({ slide, defaultBackground, slideNumber, thumbnail = false }: Props) {
   return (
     <div
