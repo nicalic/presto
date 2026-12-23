@@ -1,59 +1,57 @@
 import { usePresentations } from '../../presentations/context-value'
 import type { Background } from '../../slides/background'
-import type { Presentation, Slide } from '../../presentations/store'
+import type { Presentation, PrestoStore, Slide } from '../../presentations/store'
+import {
+  updatePresentation,
+  removePresentation,
+  appendSlide,
+  removeSlide,
+  setBackground,
+  reorderSlides,
+} from '../../presentations/operations'
 
+/** Runs presentation operations against the latest draft and reports local validation errors. */
 export function usePresentationActions(
   id: string | undefined,
   onError: (_message: string) => void,
 ) {
   const { applyChange } = usePresentations()
 
-  /**
-   * Changes the latest local presentation and reports whether the change was accepted for
-   * autosave.
-   */
-  function update(change: (_presentation: Presentation) => Presentation): boolean {
+  function perform(change: (_store: PrestoStore) => PrestoStore) {
     try {
-      applyChange((store) => {
-        const presentation = store.presentations.find((item) => item.id === id)
-        if (!presentation) throw new Error('This presentation no longer exists.')
-        return {
-          ...store,
-          presentations: store.presentations.map((item) => (item.id === id ? change(item) : item)),
-        }
-      })
-      return true
+      return applyChange(change)
     } catch (error) {
       onError(error instanceof Error ? error.message : 'Could not update presentation.')
-      return false
+      return null
     }
   }
 
+  function update(change: (_presentation: Presentation) => Presentation) {
+    return (
+      perform((store) => updatePresentation(store, id, change))?.presentations.find(
+        (item) => item.id === id,
+      ) || null
+    )
+  }
+
   return {
+    addSlide: () => update((presentation) => appendSlide(presentation, crypto.randomUUID())),
+    deleteSlide: (slideId: string) => update((presentation) => removeSlide(presentation, slideId)),
+    deletePresentation: () => !!perform((store) => removePresentation(store, id)),
+    rename: (name: string) =>
+      update((presentation) => {
+        if (!name.trim()) throw new Error('Enter a presentation title.')
+        return { ...presentation, name: name.trim() }
+      }),
+    setThumbnail: (thumbnail: string) => update((presentation) => ({ ...presentation, thumbnail })),
     setBackground: (slideId: string, scope: 'slide' | 'default', background?: Background) =>
-      update((presentation) => {
-        if (scope === 'default') return { ...presentation, defaultBackground: background }
-        if (!presentation.slides.some((slide) => slide.id === slideId))
-          throw new Error('This slide no longer exists.')
-        return {
-          ...presentation,
-          slides: presentation.slides.map((slide) =>
-            slide.id === slideId ? { ...slide, background } : slide,
-          ),
-        }
-      }),
+      update((presentation) => setBackground(presentation, slideId, scope, background)),
     reorderSlides: (slides: Slide[]) =>
-      update((presentation) => {
-        const ids = slides.map((slide) => slide.id)
-        if (ids.some((slideId) => !presentation.slides.some((slide) => slide.id === slideId)))
-          throw new Error('A slide no longer exists.')
-        return {
-          ...presentation,
-          slides: [
-            ...ids.map((slideId) => presentation.slides.find((slide) => slide.id === slideId)!),
-            ...presentation.slides.filter((slide) => !ids.includes(slide.id)),
-          ],
-        }
-      }),
+      update((presentation) =>
+        reorderSlides(
+          presentation,
+          slides.map((slide) => slide.id),
+        ),
+      ),
   }
 }

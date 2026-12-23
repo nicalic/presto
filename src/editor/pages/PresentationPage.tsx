@@ -4,7 +4,6 @@ import { useForm } from '@mantine/form'
 import { Button, Container, Group, Modal, Stack, Text, TextInput, Title } from '@mantine/core'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { usePresentations } from '../../presentations/context-value'
-import type { Presentation, PrestoStore } from '../../presentations/store'
 import { readImage } from '../../media/readImage'
 import { EditorControls } from '../components/EditorControls'
 import { SlideCanvas } from '../components/SlideCanvas'
@@ -26,8 +25,7 @@ import '../elements/elements.css'
 import './PresentationPage.css'
 
 export function PresentationPage({ onError }: { onError: (_message: string) => void }) {
-  const { store, loadError, retryLoad, retrySave, saveStatus, applyChange, flushSave } =
-    usePresentations()
+  const { store, loadError, retryLoad, retrySave, saveStatus, flushSave } = usePresentations()
   const { restoreRevision } = useEditorSession()
   const { id, slideNumber } = useParams()
   const navigate = useNavigate()
@@ -55,31 +53,6 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
     slide && selection?.slideId === slide.id
       ? selection.elementIds.filter((id) => slide.elements.some((element) => element.id === id))
       : []
-
-  /**
-   * Accepts a local presentation change and handles form errors; autosave sends the change
-   * to the server later.
-   */
-  function persist(change: (_current: PrestoStore) => PrestoStore) {
-    try {
-      return applyChange(change)
-    } catch (error) {
-      onError(error instanceof Error ? error.message : 'Could not edit presentation.')
-      return null
-    }
-  }
-
-  function replacePresentation(
-    current: PrestoStore,
-    change: (_latest: Presentation) => Presentation,
-  ): PrestoStore {
-    const latest = current.presentations.find((item) => item.id === id)
-    if (!latest) throw new Error('This presentation no longer exists.')
-    return {
-      ...current,
-      presentations: current.presentations.map((item) => (item.id === id ? change(latest) : item)),
-    }
-  }
 
   function openElement(type: ElementType) {
     if (slide) setElementDialog({ slideId: slide.id, element: newElement(type), editing: false })
@@ -112,56 +85,23 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
   })
 
   function addSlide() {
-    const slideId = crypto.randomUUID()
-    const updated = persist((current) =>
-      replacePresentation(current, (latest) => ({
-        ...latest,
-        slides: [...latest.slides, { id: slideId, elements: [] }],
-      })),
-    )
-    const slides = updated?.presentations.find((item) => item.id === id)?.slides
-    if (slides)
-      navigate(`/presentations/${id}/slides/${slides.findIndex((item) => item.id === slideId) + 1}`)
+    const updated = actions.addSlide()
+    if (updated) navigate(`/presentations/${id}/slides/${updated.slides.length}`)
   }
 
-  /**
-   * Deletes the current slide and chooses the nearest remaining slide, while preventing an
-   * empty presentation.
-   */
   function deleteSlide() {
-    const slideId = slide?.id
-    if (!slideId) return
-    let nextIndex = 0
-    const updated = persist((currentStore) =>
-      replacePresentation(currentStore, (latest) => {
-        if (latest.slides.length === 1)
-          throw new Error('This is the only slide. Delete the presentation instead.')
-        const index = latest.slides.findIndex((item) => item.id === slideId)
-        if (index < 0) throw new Error('This slide no longer exists.')
-        nextIndex = Math.min(index, latest.slides.length - 2)
-        return { ...latest, slides: latest.slides.filter((item) => item.id !== slideId) }
-      }),
-    )
-    if (updated) navigate(`/presentations/${id}/slides/${nextIndex + 1}`)
+    if (!slide) return
+    const updated = actions.deleteSlide(slide.id)
+    if (updated)
+      navigate(`/presentations/${id}/slides/${Math.min(current, updated.slides.length - 1) + 1}`)
   }
 
   function deletePresentation() {
-    if (
-      persist((current) => ({
-        ...current,
-        presentations: current.presentations.filter((item) => item.id !== id),
-      }))
-    )
-      navigate('/dashboard')
+    if (actions.deletePresentation()) navigate('/dashboard')
   }
 
   function editTitle(values: typeof titleForm.values) {
-    const name = values.name.trim()
-    if (
-      name &&
-      persist((current) => replacePresentation(current, (latest) => ({ ...latest, name })))
-    )
-      setDialog(null)
+    if (actions.rename(values.name)) setDialog(null)
   }
 
   async function editThumbnail() {
@@ -169,11 +109,7 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
     setBusy(true)
     try {
       const image = await readImage(thumbnail)
-      if (
-        persist((current) =>
-          replacePresentation(current, (latest) => ({ ...latest, thumbnail: image })),
-        )
-      ) {
+      if (actions.setThumbnail(image)) {
         setDialog(null)
         thumbnailForm.reset()
       }
@@ -298,7 +234,7 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
           onClose={() => setPanel(null)}
           onError={onError}
           onApply={(scope, background) =>
-            actions.setBackground(backgroundSlide.id, scope, background)
+            !!actions.setBackground(backgroundSlide.id, scope, background)
           }
         />
       )}
