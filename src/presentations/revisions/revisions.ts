@@ -51,10 +51,13 @@ export function restoreRevisionContent(
   if (!presentation) throw new Error('This presentation no longer exists.')
   const revision = presentation.revisions?.find((item) => item.id === revisionId)
   if (!revision) throw new Error('This revision no longer exists.')
+  const content = structuredClone(revision.content)
   return {
     ...store,
     presentations: store.presentations.map((item) =>
-      item.id === presentationId ? { ...item, ...structuredClone(revision.content) } : item,
+      item.id === presentationId
+        ? { ...item, ...content, defaultBackground: content.defaultBackground }
+        : item,
     ),
   }
 }

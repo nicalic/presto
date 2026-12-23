@@ -54,15 +54,19 @@ it('snapshots slide overrides and defaults without embedding earlier revisions',
 it('restores copied content and keeps revision history without changing the saved snapshot', () => {
   const deck = newPresentation('Original', '', '')
   const revision = createRevision(deck, 1000)
+  // Saved JSON omits optional fields whose value is undefined.
+  delete revision.content.defaultBackground
   const edited = {
     ...deck,
     name: 'Edited',
+    defaultBackground: { type: 'solid' as const, color: '#123456' },
     slides: [{ id: 'new', elements: [] }],
     revisions: [revision],
   }
   const result = restoreRevisionContent({ presentations: [edited] }, deck.id, revision.id)
     .presentations[0]
   expect(result.name).toBe('Original')
+  expect(result.defaultBackground).toBeUndefined()
   expect(result.slides).toEqual(deck.slides)
   expect(result.slides).not.toBe(revision.content.slides)
   expect(result.revisions).toEqual([revision])
