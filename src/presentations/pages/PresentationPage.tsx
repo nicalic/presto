@@ -1,4 +1,5 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState } from 'react'
+import { useForm } from '@mantine/form'
 import { Button, Container, Group, Modal, Stack, Text, TextInput, Title } from '@mantine/core'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { usePresentations } from '../context-value'
@@ -28,6 +29,8 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
     usePresentations()
   const { id, slideNumber } = useParams()
   const navigate = useNavigate()
+  const titleForm = useForm({ initialValues: { name: '' } })
+  const thumbnailForm = useForm({ initialValues: { file: null as File | null } })
   const editor = useSlideEditor(id, onError)
   const actions = usePresentationActions(id, onError)
   const [panel, setPanel] = useState<'slides' | 'background' | 'revisions' | null>(null)
@@ -41,7 +44,7 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
   const [selection, setSelection] = useState<HistoryFocus | null>(null)
   const [busy, setBusy] = useState(false)
   const [dialog, setDialog] = useState<'delete' | 'title' | 'thumbnail' | null>(null)
-  const [thumbnail, setThumbnail] = useState<File | null>(null)
+  const thumbnail = thumbnailForm.values.file
   const presentation = store?.presentations.find((item) => item.id === id)
   const current = Number(slideNumber) - 1
   const slide = presentation?.slides[current]
@@ -142,9 +145,8 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
       navigate('/dashboard')
   }
 
-  async function editTitle(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const name = String(new FormData(event.currentTarget).get('name') || '').trim()
+  async function editTitle(values: typeof titleForm.values) {
+    const name = values.name.trim()
     if (
       name &&
       (await persist((current) => replacePresentation(current, (latest) => ({ ...latest, name }))))
@@ -152,8 +154,7 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
       setDialog(null)
   }
 
-  async function editThumbnail(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function editThumbnail() {
     if (!thumbnail) return
     try {
       const image = await readImage(thumbnail)
@@ -163,7 +164,7 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
         )
       ) {
         setDialog(null)
-        setThumbnail(null)
+        thumbnailForm.reset()
       }
     } catch (error) {
       onError(error instanceof Error ? error.message : 'Could not read image.')
@@ -209,7 +210,10 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
         busy={busy}
         saveStatus={saveStatus}
         onDeletePresentation={() => setDialog('delete')}
-        onEditTitle={() => setDialog('title')}
+        onEditTitle={() => {
+          titleForm.setFieldValue('name', presentation.name)
+          setDialog('title')
+        }}
         onEditThumbnail={() => setDialog('thumbnail')}
         onAddSlide={addSlide}
         onDeleteSlide={deleteSlide}
@@ -364,12 +368,12 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
         title="Edit title"
         centered
       >
-        <form onSubmit={editTitle}>
+        <form onSubmit={titleForm.onSubmit(editTitle)}>
           <Stack>
             <TextInput
               label="Presentation title"
               name="name"
-              defaultValue={presentation.name}
+              {...titleForm.getInputProps('name')}
               required
             />
             <Button type="submit" loading={busy}>
@@ -384,9 +388,13 @@ export function PresentationPage({ onError }: { onError: (_message: string) => v
         title="Update thumbnail"
         centered
       >
-        <form onSubmit={editThumbnail}>
+        <form onSubmit={thumbnailForm.onSubmit(editThumbnail)}>
           <Stack>
-            <ThumbnailPicker label="Thumbnail image" file={thumbnail} onChange={setThumbnail} />
+            <ThumbnailPicker
+              label="Thumbnail image"
+              file={thumbnail}
+              onChange={(file) => thumbnailForm.setFieldValue('file', file)}
+            />
             <Button type="submit" loading={busy} disabled={!thumbnail}>
               Save thumbnail
             </Button>
