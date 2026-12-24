@@ -20,7 +20,7 @@ function Application({ onError }: { onError: (_message: string) => void }) {
   return (
     <div className={`app-shell${pathname.startsWith('/preview/') ? ' preview-shell' : ''}`}>
       <header className="site-header">
-        <Anchor component={Link} to="/" className="brand">
+        <Anchor component={Link} to="/" className="site-logo">
           ✦ Presto
         </Anchor>
         {token && <SaveAndLogoutButton onError={onError} />}
