@@ -17,7 +17,7 @@ Group code by the part of the application that owns it:
 - `media/`: image-file reading and upload controls shared by the dashboard and editor.
 - `pages/`: the public landing page.
 
-Keep styles next to their components and tests in the owning area's `tests/` directory. Presentation-management integration tests stay in `presentations/tests/` because they span the dashboard and editor. Browser interaction tests remain in `frontend/browser-tests/`.
+Keep styles next to their components and tests in the owning area's `tests/` directory. Presentation-management integration tests stay in `presentations/tests/` because they span the dashboard and editor. Browser interaction tests remain in `browser-tests/`.
 
 `App.tsx` composes routes and providers. Editing controls belong in `editor/`; content used by both thumbnails and previews belongs in `slides/`. Persisted revision data belongs in `presentations/`, while the revision-history panel belongs in `editor/`.
 
