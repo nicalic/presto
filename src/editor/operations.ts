@@ -74,6 +74,16 @@ export function deleteElements(ids: string[]): ElementChange {
 export function transformElements(changes: Record<string, Bounds>): ElementChange {
   return (elements) => {
     requireElements(elements, Object.keys(changes))
-    return elements.map((item) => (changes[item.id] ? { ...item, ...changes[item.id] } : item))
+    return elements.map((item) => {
+      const bounds = changes[item.id]
+      if (!bounds) return item
+      const scale = Math.max(1, 1 / bounds.width, 1 / bounds.height)
+      return {
+        ...item,
+        ...bounds,
+        width: bounds.width * scale,
+        height: bounds.height * scale,
+      }
+    })
   }
 }
