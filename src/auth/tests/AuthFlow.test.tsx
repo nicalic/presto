@@ -101,3 +101,14 @@ it('redirects an unauthenticated dashboard visit to login', async () => {
   expect(await screen.findByRole('heading', { name: 'Log in' })).toBeTruthy()
   expect(window.location.pathname).toBe('/login')
 })
+
+it('returns to login when the saved token is rejected by the backend', async () => {
+  localStorage.setItem('presto-token', 'old-token')
+  window.history.replaceState({}, '', '/dashboard')
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    new Response(JSON.stringify({ error: 'Invalid token' }), { status: 403 }),
+  )
+  mount()
+  await screen.findByRole('heading', { name: 'Log in' })
+  expect(localStorage.getItem('presto-token')).toBeNull()
+})

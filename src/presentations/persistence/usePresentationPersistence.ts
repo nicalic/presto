@@ -40,7 +40,8 @@ export function usePresentationPersistence(
     if (query.data) controller.initialize(query.data)
   }, [query.data, controller])
   useEffect(() => {
-    if (query.error) onError(query.error.message)
+    if (query.error && query.error.message.toLowerCase() !== 'invalid token')
+      onError(query.error.message)
   }, [query.error, onError])
   useEffect(() => {
     if (snapshot.saveError) onError(snapshot.saveError)

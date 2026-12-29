@@ -24,7 +24,11 @@ async function storeRequest(token: string, method: 'GET' | 'PUT', store?: Presto
     throw new Error('Cannot connect to the server. Please try again later.')
   }
   const data = (await response.json().catch(() => ({}))) as { store?: unknown; error?: string }
-  if (!response.ok) throw new Error(data.error || 'Could not save your presentations.')
+  if (!response.ok) {
+    if (response.status === 403 && data.error?.toLowerCase() === 'invalid token')
+      window.dispatchEvent(new CustomEvent('presto-invalid-token', { detail: token }))
+    throw new Error(data.error || 'Could not save your presentations.')
+  }
   return data
 }
 

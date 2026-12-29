@@ -1,10 +1,21 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { logout } from './api'
 import { AuthContext } from './context-value'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState(() => localStorage.getItem('presto-token'))
   const [signedOut, setSignedOut] = useState(false)
+
+  useEffect(() => {
+    const handleInvalidToken = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== token) return
+      localStorage.removeItem('presto-token')
+      setSignedOut(false)
+      setToken(null)
+    }
+    window.addEventListener('presto-invalid-token', handleInvalidToken)
+    return () => window.removeEventListener('presto-invalid-token', handleInvalidToken)
+  }, [token])
 
   function signIn(value: string) {
     localStorage.setItem('presto-token', value)
