@@ -2,11 +2,13 @@ import { useRef } from 'react'
 import type { OnDrag, OnResize } from 'react-moveable'
 import type { Bounds, SlideElement } from '../../slides/elements/model'
 
-type DragFrame = Pick<OnDrag, 'target' | 'beforeDist' | 'transform'>
+type DragFrame = Pick<OnDrag, 'target' | 'beforeDist'>
 type ResizeFrame = Pick<OnResize, 'target' | 'width' | 'height'> & { drag: DragFrame }
 
 type Frame = { target: HTMLElement | SVGElement; bounds: Bounds }
 type Gesture = { width: number; height: number; frames: Frame[]; changes: Record<string, Bounds> }
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 // Moveable owns gesture geometry. This adapter converts its pixel results to saved percentages.
 export function useElementTransform(
@@ -50,17 +52,40 @@ export function useElementTransform(
 
     const resizing = 'drag' in event
     const drag = resizing ? event.drag : event
-    const bounds = {
-      x: frame.bounds.x + (drag.beforeDist[0] / current.width) * 100,
-      y: frame.bounds.y + (drag.beforeDist[1] / current.height) * 100,
-      width: resizing ? (event.width / current.width) * 100 : frame.bounds.width,
-      height: resizing ? (event.height / current.height) * 100 : frame.bounds.height,
+    const rawX = frame.bounds.x + (drag.beforeDist[0] / current.width) * 100
+    const rawY = frame.bounds.y + (drag.beforeDist[1] / current.height) * 100
+    let bounds: Bounds
+    if (resizing) {
+      const rawRight = rawX + (event.width / current.width) * 100
+      const rawBottom = rawY + (event.height / current.height) * 100
+      const x = clamp(rawX, 0, 99)
+      const y = clamp(rawY, 0, 99)
+      bounds = {
+        x,
+        y,
+        width: clamp(rawRight, x + 1, 100) - x,
+        height: clamp(rawBottom, y + 1, 100) - y,
+      }
+    } else {
+      // Every member of a group gets the same constrained delta, preserving its layout.
+      const minX = Math.max(...current.frames.map(({ bounds }) => -bounds.x))
+      const maxX = Math.min(...current.frames.map(({ bounds }) => 100 - bounds.x - bounds.width))
+      const minY = Math.max(...current.frames.map(({ bounds }) => -bounds.y))
+      const maxY = Math.min(...current.frames.map(({ bounds }) => 100 - bounds.y - bounds.height))
+      const deltaX = clamp((drag.beforeDist[0] / current.width) * 100, minX, maxX)
+      const deltaY = clamp((drag.beforeDist[1] / current.height) * 100, minY, maxY)
+      bounds = {
+        x: frame.bounds.x + deltaX,
+        y: frame.bounds.y + deltaY,
+        width: frame.bounds.width,
+        height: frame.bounds.height,
+      }
     }
     current.changes[frame.target.dataset.elementId!] = bounds
-    event.target.style.transform = drag.transform
+    event.target.style.transform = `translate(${((bounds.x - frame.bounds.x) / 100) * current.width}px, ${((bounds.y - frame.bounds.y) / 100) * current.height}px)`
     if (resizing) {
-      event.target.style.width = `${event.width}px`
-      event.target.style.height = `${event.height}px`
+      event.target.style.width = `${(bounds.width / 100) * current.width}px`
+      event.target.style.height = `${(bounds.height / 100) * current.height}px`
     }
   }
 

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { createDraft, elementFromDraft } from '../elements/elementDraft'
 import { newElement, type ElementType } from '../../slides/elements/model'
-import { addElement, updateElement, updateSlideElements } from '../operations'
+import { addElement, transformElements, updateElement, updateSlideElements } from '../operations'
 import { newPresentation } from '../../presentations/store'
 
 it.each(['text', 'image', 'video', 'code'] as ElementType[])(
@@ -48,4 +48,28 @@ it('targets stable slide IDs and reports missing slides and elements', () => {
   expect(() =>
     updateSlideElements(store, presentation.id, slide.id, updateElement(element)),
   ).toThrow('element no longer exists')
+})
+
+it('constrains transformed bounds before validating the slide', () => {
+  const presentation = newPresentation('Demo', '', '')
+  const slide = presentation.slides[0]
+  const element = newElement('text')
+  const store = {
+    presentations: [{ ...presentation, slides: [{ ...slide, elements: [element] }] }],
+  }
+  const updated = updateSlideElements(
+    store,
+    presentation.id,
+    slide.id,
+    transformElements({
+      [element.id]: { x: -4, y: 99.8, width: 120, height: 0.2 },
+    }),
+  )
+
+  expect(updated.presentations[0].slides[0].elements[0]).toMatchObject({
+    x: 0,
+    y: 99,
+    width: 100,
+    height: 1,
+  })
 })

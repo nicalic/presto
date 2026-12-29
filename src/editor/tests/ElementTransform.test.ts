@@ -35,8 +35,7 @@ it('previews package drag results and commits a group once in percentage coordin
   const { result, targets, elements, onTransform } = setup()
   act(() => {
     result.current.begin(targets)
-    for (const target of targets)
-      result.current.preview({ target, beforeDist: [100, 50], transform: 'translate(100px, 50px)' })
+    for (const target of targets) result.current.preview({ target, beforeDist: [100, 50] })
   })
 
   expect(targets[0].style.transform).toBe('translate(100px, 50px)')
@@ -60,7 +59,7 @@ it('converts resize output without implementing resize geometry', () => {
       target: targets[0],
       width: 500,
       height: 200,
-      drag: { target: targets[0], beforeDist: [-10, -5], transform: 'translate(-10px, -5px)' },
+      drag: { target: targets[0], beforeDist: [-10, -5] },
     })
     result.current.finish({ isDrag: true })
   })
@@ -77,7 +76,6 @@ it('discards cancelled gestures and no-op clicks', () => {
     result.current.preview({
       target: targets[0],
       beforeDist: [100, 50],
-      transform: 'translate(100px, 50px)',
     })
     result.current.finish({ isDrag: true, inputEvent: new Event('touchcancel') })
     result.current.begin(targets)
@@ -86,4 +84,50 @@ it('discards cancelled gestures and no-op clicks', () => {
 
   expect(onTransform).not.toHaveBeenCalled()
   expect(targets[0].style.transform).toBe('')
+})
+
+it('keeps a dragged group inside the slide without changing its spacing', () => {
+  const { result, targets, elements, onTransform } = setup()
+  act(() => {
+    result.current.begin(targets)
+    for (const target of targets) result.current.preview({ target, beforeDist: [300, -400] })
+  })
+
+  expect(targets[0].style.transform).toBe('translate(100px, -100px)')
+  act(() => result.current.finish({ isDrag: true }))
+  expect(onTransform).toHaveBeenCalledExactlyOnceWith({
+    [elements[0].id]: { x: 20, y: 0, width: 40, height: 30 },
+    [elements[1].id]: { x: 60, y: 40, width: 40, height: 30 },
+  })
+})
+
+it('clips a resize at the slide edges and enforces one percent dimensions', () => {
+  const { result, targets, elements, onTransform } = setup()
+  act(() => {
+    result.current.begin([targets[0]])
+    result.current.preview({
+      target: targets[0],
+      width: 500,
+      height: 400,
+      drag: { target: targets[0], beforeDist: [-200, -150] },
+    })
+    result.current.finish({ isDrag: true })
+  })
+  expect(onTransform).toHaveBeenLastCalledWith({
+    [elements[0].id]: { x: 0, y: 0, width: 40, height: 70 },
+  })
+
+  act(() => {
+    result.current.begin([targets[0]])
+    result.current.preview({
+      target: targets[0],
+      width: 2,
+      height: 1,
+      drag: { target: targets[0], beforeDist: [0, 0] },
+    })
+    result.current.finish({ isDrag: true })
+  })
+  expect(onTransform).toHaveBeenLastCalledWith({
+    [elements[0].id]: { x: 10, y: 20, width: 1, height: 1 },
+  })
 })

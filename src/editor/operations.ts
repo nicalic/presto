@@ -77,12 +77,20 @@ export function transformElements(changes: Record<string, Bounds>): ElementChang
     return elements.map((item) => {
       const bounds = changes[item.id]
       if (!bounds) return item
-      const scale = Math.max(1, 1 / bounds.width, 1 / bounds.height)
+      const safe = {
+        x: Number.isFinite(bounds.x) ? bounds.x : item.x,
+        y: Number.isFinite(bounds.y) ? bounds.y : item.y,
+        width: Number.isFinite(bounds.width) ? bounds.width : item.width,
+        height: Number.isFinite(bounds.height) ? bounds.height : item.height,
+      }
+      const x = Math.min(99, Math.max(0, safe.x))
+      const y = Math.min(99, Math.max(0, safe.y))
       return {
         ...item,
-        ...bounds,
-        width: bounds.width * scale,
-        height: bounds.height * scale,
+        x,
+        y,
+        width: Math.min(100 - x, Math.max(1, safe.width)),
+        height: Math.min(100 - y, Math.max(1, safe.height)),
       }
     })
   }
