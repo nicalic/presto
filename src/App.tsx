@@ -16,15 +16,18 @@ import './App.css'
 function Application({ onError }: { onError: (_message: string) => void }) {
   const { token, signIn } = useAuth()
   const { pathname } = useLocation()
+  const isPreview = pathname.startsWith('/preview/')
 
   return (
-    <div className={`app-shell${pathname.startsWith('/preview/') ? ' preview-shell' : ''}`}>
-      <header className="site-header">
-        <Anchor component={Link} to="/" className="site-logo">
-          ✦ Presto
-        </Anchor>
-        {token && <SaveAndLogoutButton onError={onError} />}
-      </header>
+    <div className={`app-shell${isPreview ? ' preview-shell' : ''}`}>
+      {!isPreview && (
+        <header className="site-header">
+          <Anchor component={Link} to="/" className="site-logo">
+            ✦ Presto
+          </Anchor>
+          {token && <SaveAndLogoutButton onError={onError} />}
+        </header>
+      )}
       <main className="main-content">
         <Routes>
           <Route path="/" element={<LandingPage signedIn={Boolean(token)} />} />

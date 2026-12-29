@@ -59,6 +59,9 @@ export function PreviewPage() {
   useHotkeys([
     ['ArrowLeft', () => go(index - 1)],
     ['ArrowRight', () => go(index + 1)],
+    ['Escape', () => {
+      if (slide) navigate(`/presentations/${id}/slides/${index + 1}`)
+    }],
   ])
 
   if (!store)
@@ -87,23 +90,25 @@ export function PreviewPage() {
   return (
     <div className="preview-stage" aria-label={`${presentation.name} preview`}>
       <PreviewFrame key={slide.id} slide={slide} presentation={presentation} number={index + 1} />
-      <Paper className="preview-controls" p="xs" withBorder>
-        <Group gap="xs">
-          <Button aria-label="Previous slide" disabled={index === 0} onClick={() => go(index - 1)}>
-            ←
-          </Button>
-          <Text>
-            {index + 1} / {presentation.slides.length}
-          </Text>
-          <Button
-            aria-label="Next slide"
-            disabled={index === presentation.slides.length - 1}
-            onClick={() => go(index + 1)}
-          >
-            →
-          </Button>
-        </Group>
-      </Paper>
+      <div className="preview-controls-area">
+        <Paper className="preview-controls" p="xs" withBorder>
+          <Group gap="xs">
+            <Button aria-label="Previous slide" disabled={index === 0} onClick={() => go(index - 1)}>
+              ←
+            </Button>
+            <Text>
+              {index + 1} / {presentation.slides.length}
+            </Text>
+            <Button
+              aria-label="Next slide"
+              disabled={index === presentation.slides.length - 1}
+              onClick={() => go(index + 1)}
+            >
+              →
+            </Button>
+          </Group>
+        </Paper>
+      </div>
     </div>
   )
 }

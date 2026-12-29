@@ -2,20 +2,6 @@
   padding: 0;
 }
 
-.preview-shell .site-header {
-  position: fixed;
-  top: 0.75rem;
-  right: 0.75rem;
-  padding: 0;
-  z-index: 1100;
-  background: transparent;
-  border: 0;
-}
-
-.preview-shell .brand {
-  display: none;
-}
-
 .preview-stage {
   width: 100vw;
   height: 100dvh;
@@ -33,11 +19,24 @@
   aspect-ratio: auto;
 }
 
-.preview-controls {
+.preview-controls-area {
   position: absolute;
-  bottom: 0.75rem;
+  bottom: 0;
   left: 50%;
   transform: translateX(-50%);
   z-index: 1000;
+  padding: 0.75rem;
+}
+
+.preview-controls {
   background: #ffffffe6;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.preview-controls-area:hover .preview-controls,
+.preview-controls-area:focus-within .preview-controls {
+  opacity: 1;
+  pointer-events: auto;
 }
