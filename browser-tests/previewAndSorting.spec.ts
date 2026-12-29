@@ -27,6 +27,16 @@ test('preview flushes pending content and preserves its slide URL across reloads
   await preview.close()
 })
 
+test('preview opens in the current tab when a popup cannot open', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.open = () => null
+  })
+  await openEditor(page)
+  await page.getByRole('button', { name: 'Preview', exact: true }).click()
+  await expect(page).toHaveURL(/\/preview\/.*\/slides\/1$/)
+  await expect(page.getByRole('group', { name: 'Slide 1', exact: true })).toBeVisible()
+})
+
 test('slide thumbnails navigate and can be reordered without changing the active slide identity', async ({
   page,
 }) => {
